@@ -1,0 +1,278 @@
+[
+  {
+    "day": 1,
+    "summary": "Data analysis is the craft of turning raw records into clear answers and better business decisions. Instead of opening Excel or SQL right away, strong analysts start by framing a sharp, measurable question and following a repeatable six-step workflow.",
+    "sections": [
+      {
+        "heading": "Data vs. Information vs. Insight",
+        "body": "Raw data consists of individual, unprocessed facts such as 'Order #401: Rs 850, Hyderabad, May 4'. When you group or summarize those numbers—for example, 'Hyderabad sales in May totalled Rs 4,20,000, down 12% from April'—you get information. Insight goes one step further by explaining why it matters and what action to take, such as 'Most of the 12% drop came from late-evening grocery orders after delivery fees increased, so waiving the fee above Rs 499 can recover demand.'"
+      },
+      {
+        "heading": "The 6-Step Analysis Cycle",
+        "body": "Every reliable project moves through six stages: Ask, Collect, Clean, Analyse, Visualise, and Decide. First, Ask defines a measurable question (who, what, where, and when). Next, Collect gathers the needed tables, while Clean fixes blanks, duplicates, and wrong types before Analyse looks for patterns. Finally, Visualise communicates the pattern clearly so stakeholders can Decide on a concrete action."
+      },
+      {
+        "heading": "Four Types of Analytics",
+        "body": "Descriptive analytics explains what happened in the past (monthly revenue by city). Diagnostic analytics investigates why it happened (why returns spiked in Week 3). Predictive analytics estimates what is likely to happen next (which subscribers might cancel next month), while prescriptive analytics recommends the best action to take (offering a targeted discount to high-risk subscribers)."
+      },
+      {
+        "heading": "The Analyst's Tool Map",
+        "body": "Different tools shine at different stages and data sizes. Spreadsheets like Excel or Google Sheets are ideal for quick exploration and small datasets up to a few hundred thousand rows. SQL extracts and aggregates data directly from company databases, Python (with pandas) automates cleaning and statistical modelling at scale, and BI tools such as Power BI or Tableau turn recurring metrics into live interactive dashboards."
+      }
+    ],
+    "example": {
+      "title": "Turning a Vague Complaint into an Actionable Analysis",
+      "scenario": "The Zenvo Mart CEO says, 'Sales feel low lately.' Here is how an analyst applies Day 1 thinking before touching any software.",
+      "input": "April Hyderabad sales = Rs 5,00,000 (1,000 orders)\nMay Hyderabad sales = Rs 4,20,000 (840 orders)\nAverage order value = Rs 500 in both months",
+      "steps": [
+        "Ask a sharp question: 'Did total revenue and order count in Hyderabad drop in May compared to April, and in which product category?'",
+        "Separate descriptive from diagnostic: Revenue dropped Rs 80,000 (-16%) because order count fell by 160 orders while average order value stayed flat at Rs 500.",
+        "Turn information into insight: Because basket size did not shrink, fewer customers placed orders—pointing to a traffic or checkout issue rather than smaller baskets."
+      ],
+      "result": "Recommended decision: Audit May website visits and checkout drop-offs in Hyderabad instead of discounting product prices."
+    },
+    "commonMistake": "Jumping straight into building charts or running complex tools before agreeing on the exact business question. Without a clear question (who, what, where, and time period), you waste hours summarizing columns nobody needs.",
+    "keyTakeaways": [
+      "Always start with a measurable question naming who/what, where, and when.",
+      "Follow the 6-step cycle in order: Ask -> Collect -> Clean -> Analyse -> Visualise -> Decide.",
+      "Raw data records facts; information summarizes them; insight drives a decision.",
+      "Pick tools by data size and task: Excel for fast tables, SQL for databases, Python for automation, BI for dashboards."
+    ]
+  },
+  {
+    "day": 2,
+    "summary": "Before writing a single formula or query, you must understand how tables are structured and what each column represents. Clean data types and tidy table layout prevent silent calculation bugs later.",
+    "sections": [
+      {
+        "heading": "Spreadsheet Anatomy and Tidy Data",
+        "body": "A spreadsheet table is organized into horizontal rows (records), vertical columns (fields or variables), individual cells (like B2), and rectangular ranges (like A2:D50). Under the tidy-data rule, every row represents exactly one observation—such as one order—and every column holds one variable with a clear header in row 1. Avoid merged cells, sub-header banners, or blank separator rows inside a data table because they break sorting, filtering, and formulas."
+      },
+      {
+        "heading": "Core Storage Data Types",
+        "body": "Every cell value belongs to a storage type: Number (used for arithmetic like 499 or 12.5), Text/String (labels like 'Hyderabad' or 'SKU-104'), Date/Timestamp (calendar values stored internally as serial numbers so you can subtract dates), and Boolean (TRUE/FALSE flags). A frequent trap is 'numbers stored as text', such as '450' with a leading apostrophe or currency word 'free' inside a price column, which causes SUM to skip the cell."
+      },
+      {
+        "heading": "Categorical vs. Numerical Variables",
+        "body": "Statistically, columns fall into categorical or numerical groups. Categorical data describes labels: Nominal categories have no natural order (City: Delhi, Pune, Kochi; Payment Mode: UPI, Card), whereas Ordinal categories have a meaningful rank (Rating: Low, Medium, High; T-shirt size: S, M, L). Numerical data measures quantities: Discrete values come from counting whole items (3 items, 2 returns), while Continuous values can take fractional measurements (weight 1.45 kg, delivery time 28.4 minutes)."
+      },
+      {
+        "heading": "Structured vs. Unstructured Data",
+        "body": "Structured data fits neatly into rows and columns with consistent types, such as an orders table or expense sheet. Unstructured data has no fixed schema—examples include customer support chat transcripts, product photos, PDFs, or audio calls. Analysts often extract structured columns (sentiment score, topic tag, word count) from unstructured sources before analysing them."
+      }
+    ],
+    "example": {
+      "title": "Fixing a Messy Sales Table into Tidy Format",
+      "scenario": "A teammate sends a 4-row sales sheet where prices, dates, and merged headers are mixed up.",
+      "input": "Row 1 (Merged A1:D1): 'MAY SALES'\nRow 2: OrderID | Date | Price | Paid?\nRow 3: 101 | '05-05-2026' (text) | 'free' | yes\nRow 4: 102 | 2026-05-06 | 450 | TRUE",
+      "steps": [
+        "Remove the merged title banner in Row 1 so headers sit cleanly in Row 1.",
+        "Convert '05-05-2026' to a real ISO Date (2026-05-05) so date sorting works chronologically.",
+        "Replace 'free' in the numeric Price column with 0 and keep 'Promo' in a separate Notes or Discount column, and standardize 'yes' to TRUE."
+      ],
+      "result": "Clean tidy table: every column has a single consistent type (Integer, Date, Currency Number, Boolean) and SUM(Price) works accurately."
+    },
+    "commonMistake": "Using merged cells or blank rows inside a dataset to make it 'look pretty' before analysis. Formatting belongs in a separate summary tab; raw data tabs must stay strictly rectangular and tidy.",
+    "keyTakeaways": [
+      "Tidy data means one row per observation, one column per variable, and no merged cells.",
+      "Numbers stored as text or mixed words like 'free' break SUM and AVERAGE.",
+      "Nominal = unordered categories; Ordinal = ranked categories.",
+      "Discrete = countable whole numbers; Continuous = measurable quantities with decimals."
+    ]
+  },
+  {
+    "day": 3,
+    "summary": "Formulas make spreadsheets dynamic so totals recalculate automatically whenever raw data changes. Mastering relative vs. absolute references and conditional functions like IF, SUMIF, and COUNTIF lets you summarize hundreds of rows in seconds.",
+    "sections": [
+      {
+        "heading": "Formula Syntax and Core Aggregations",
+        "body": "Every formula begins with an equals sign (=) and follows standard math order of operations (parentheses, exponents, multiplication/division, addition/subtraction). Core functions include SUM(range) for totals, AVERAGE(range) for the arithmetic mean, MIN(range) and MAX(range) for extremes, COUNT(range) to count numeric cells only, and COUNTA(range) to count all non-empty cells (numbers plus text)."
+      },
+      {
+        "heading": "Relative vs. Absolute References ($)",
+        "body": "By default, cell references like A2 are relative—when you drag a formula down one row, A2 shifts to A3. Sometimes you need a reference to stay locked onto one cell, such as a fixed tax rate or target threshold in cell F1. Adding dollar signs ($F$1) creates an absolute reference that never moves when copied. You can also lock only the column ($A2) or only the row (A$2) as a mixed reference."
+      },
+      {
+        "heading": "Logical Checks with IF, AND, OR",
+        "body": "The IF function tests a condition and returns one value if true and another if false: =IF(B2>5000, \"High\", \"Standard\"). To test multiple conditions at once, wrap AND(...) when every condition must be true, or OR(...) when at least one condition must be true—for example, =IF(AND(B2>5000, C2=\"Delivered\"), \"Priority\", \"Normal\")."
+      },
+      {
+        "heading": "Conditional Math: SUMIF and COUNTIF",
+        "body": "Instead of filtering manually to add up one category, use COUNTIF(range, criteria) to count matching rows and SUMIF(criteria_range, criteria, sum_range) to sum values for matching rows. For instance, =SUMIF(A2:A500, \"South\", D2:D500) adds only South region revenue, while =COUNTIF(E2:E500, \"Returned\") counts how many orders were returned."
+      }
+    ],
+    "example": {
+      "title": "Calculating Tax with an Absolute Reference and Flagging High Orders",
+      "scenario": "Tax rate (18%) sits in cell F1. Orders are in rows 2 to 4.",
+      "input": "F1 = 0.18\nA2: \"ORD-1\", B2: 4000\nA3: \"ORD-2\", B3: 6500\nA4: \"ORD-3\", B4: 5000",
+      "steps": [
+        "In C2, compute tax using an absolute lock on F1: =B2*$F$1 -> 720. Drag down to C4 so B2 shifts to B3, B4 while $F$1 stays locked.",
+        "In D2, flag orders strictly above 5000: =IF(B2>5000, \"High\", \"Standard\") -> \"Standard\" for 4000, \"High\" for 6500, \"Standard\" for 5000.",
+        "Count how many high orders exist: =COUNTIF(B2:B4, \">5000\") -> 1."
+      ],
+      "result": "Total tax = SUM(C2:C4) = 2790, and High orders count = 1, all updating automatically if F1 or any order amount changes."
+    },
+    "commonMistake": "Writing =B2*F1 without dollar signs and dragging the formula down. Row 3 becomes =B3*F2 (blank!), silently producing zeros across the rest of the column.",
+    "keyTakeaways": [
+      "Lock fixed cells like tax rates or targets using $F$1 before dragging formulas.",
+      "COUNT counts numbers only; COUNTA counts any non-blank cell including text.",
+      "IF(condition, true_val, false_val) classifies rows automatically.",
+      "SUMIF and COUNTIF summarize specific segments without manual filtering."
+    ]
+  },
+  {
+    "day": 4,
+    "summary": "Sorting, filtering, and conditional formatting let you spotlight answers inside large sheets in under a minute without changing raw numbers. Paired with Excel Tables and Data Validation drop-downs, they also keep future entries clean.",
+    "sections": [
+      {
+        "heading": "Single and Multi-Level Sorting",
+        "body": "Sorting rearranges rows in ascending or descending order based on one or more columns. A multi-level sort applies rules in priority—for example, sort by Region (A to Z) first, then by Revenue (Largest to Smallest) so top performers in every region appear grouped at the top. Always select the entire table (or use an Excel Table) before sorting so you never scramble one column independently from the rest of the row."
+      },
+      {
+        "heading": "Filtering vs. Sorting & Excel Tables",
+        "body": "While sorting changes row order without hiding data, filtering hides rows that do not meet your criteria—such as showing only 'Q4' or orders above Rs 5,000. Converting a plain range into a formal Excel Table (Ctrl+T) gives you automatic filter buttons, structured headers that stay visible on scroll, and formulas that auto-expand as new rows are added."
+      },
+      {
+        "heading": "Conditional Formatting Rules",
+        "body": "Conditional formatting visually encodes numbers without altering cell values. Colour scales turn cells into a quick heat map (high green, low red); data bars place miniature bar charts inside each cell to compare magnitudes; icon sets show status arrows; and Top/Bottom N rules automatically highlight the top 10 or bottom 10 performers."
+      },
+      {
+        "heading": "Data Validation Drop-Downs",
+        "body": "Prevention is cheaper than cleaning. Data Validation restricts what users can type into a cell—for example, creating a drop-down list containing only [North, South, East, West] so nobody enters 'nrth' or 'South ' with a trailing space. You can also restrict numeric columns to positive values or valid date ranges."
+      }
+    ],
+    "example": {
+      "title": "Finding Top Performers by Region in 3 Clicks",
+      "scenario": "You have 6 salespeople across North and South and need to see each region's leader and spot values below target.",
+      "input": "Priya | North | 92,000\nRohan | South | 45,000\nAsha  | North | 58,000\nKiran | South | 88,000",
+      "steps": [
+        "Select the whole table (A1:C5) and convert to an Excel Table (Ctrl+T).",
+        "Apply a 2-level sort: Level 1 = Region (A to Z), Level 2 = Sales (Largest to Smallest).",
+        "Apply Conditional Formatting -> Top/Bottom Rules -> Top 2 items in green, and add Data Validation list [North, South] on the Region column."
+      ],
+      "result": "North shows Priya (92,000) then Asha (58,000); South shows Kiran (88,000) then Rohan (45,000), with Priya and Kiran highlighted green."
+    },
+    "commonMistake": "Selecting only one column and clicking Sort—Excel warns 'Expand the selection?', and if you choose 'Continue with the current selection', names and numbers get detached from their real owners!",
+    "keyTakeaways": [
+      "Sort reorders all rows; Filter temporarily hides non-matching rows.",
+      "Always include every column of the table when sorting.",
+      "Use Data Bars or Colour Scales for fast visual comparison inside tables.",
+      "Use Data Validation drop-downs to block typos at entry time."
+    ]
+  },
+  {
+    "day": 5,
+    "summary": "A good chart answers a specific question in three seconds. Choosing the right chart family—bar, line, scatter, or histogram—and keeping axes honest prevents misinterpretation.",
+    "sections": [
+      {
+        "heading": "Match the Chart to the Question",
+        "body": "Start with what you want the reader to see. Use a Bar or Column chart to compare categories (sales by city). Use a Line chart to show a continuous trend over time (daily orders across 90 days). Use a Scatter plot to check the relationship between two numerical variables (ad spend vs. revenue). Use a Histogram to show the distribution/spread of one numeric variable grouped into bins (order values from Rs 0–500, 500–1000, etc.)."
+      },
+      {
+        "heading": "Why Pie Charts Are Rarely Best",
+        "body": "Human eyes judge bar lengths far more accurately than pie slice angles. A pie chart with 11 slices—or worse, a 3D tilted pie chart—distorts slice sizes and forces readers to bounce back and forth to a legend. Reserve pie or donut charts only for 2 to 4 parts that sum to 100% (like Paid vs. Free users), and switch to a sorted horizontal bar chart for 5 or more categories."
+      },
+      {
+        "heading": "Bar Chart vs. Histogram",
+        "body": "Although both use rectangular bars, they answer different questions. A Bar chart compares discrete categories (Apples, Bananas, Oranges) with gaps between bars. A Histogram groups a single continuous number into adjacent numerical intervals (bins like 0–10, 10–20, 20–30) with no gaps between bars to show shape, skewness, and peaks."
+      },
+      {
+        "heading": "Eliminating Chart Junk and Misleading Axes",
+        "body": "Clear charts remove clutter: drop 3D shadows, heavy gridlines, and redundant legends when direct data labels work better. Crucially, bar charts must always start their value axis at zero! Starting a bar chart's y-axis at 90 instead of 0 makes 98 look four times taller than 92, exaggerating a tiny 6% difference."
+      }
+    ],
+    "example": {
+      "title": "Fixing a Misleading Executive Slide",
+      "scenario": "A slide shows a 3D pie chart of 9 product categories and a bar chart comparing Q1 (Rs 95k) vs Q2 (Rs 100k) with the y-axis starting at Rs 90k.",
+      "input": "Q1 = 95,000 | Q2 = 100,000 (a +5.3% rise)\nTruncated axis starting at 90,000 makes Q2 bar height = 10 units vs Q1 = 5 units (looks like 2x!).",
+      "steps": [
+        "Replace the 9-slice 3D pie chart with a sorted horizontal bar chart labeled directly with rupee values.",
+        "Reset the Q1 vs Q2 column chart y-axis baseline to 0 so bar lengths reflect the true +5.3% gain.",
+        "Write an action title summarizing the takeaway: 'Q2 sales rose 5.3% led by Electronics & Groceries'."
+      ],
+      "result": "Executives understand the category ranking and true growth rate in seconds without visual distortion."
+    },
+    "commonMistake": "Truncating the y-axis on a bar or column chart so it starts above zero, or cramming 10+ categories into a pie chart. Both mislead readers about real proportions.",
+    "keyTakeaways": [
+      "Comparison -> Bar/Column; Trend over time -> Line; Relationship -> Scatter; Distribution -> Histogram.",
+      "Always start bar/column chart value axes at 0.",
+      "Use sorted horizontal bars instead of pie charts whenever there are more than 3–4 categories.",
+      "Give every chart a descriptive takeaway title and clear unit labels."
+    ]
+  },
+  {
+    "day": 6,
+    "summary": "Week 1 Boss Review brings together everything you learned in Days 1 to 5: framing analytical questions, keeping tables tidy, writing rock-solid formulas, sorting/filtering safely, and picking honest charts.",
+    "sections": [
+      {
+        "heading": "Connecting Question -> Table -> Formula",
+        "body": "Great spreadsheet work flows in one straight line. You begin by turning a vague stakeholder request into a measurable question (Ask), make sure the table follows tidy rules with consistent data types (Collect & Clean), and then write formulas using relative and absolute references ($F$1) plus IF/SUMIF/COUNTIF to extract reliable numbers."
+      },
+      {
+        "heading": "Spotting Hidden Spreadsheet Traps",
+        "body": "Most beginner spreadsheet mistakes happen silently: numbers stored as text are skipped by SUM; single-column sorts scramble customer names from prices; merged cells break filters; and non-zero bar chart axes exaggerate tiny shifts. Reviewing these traps before sharing any report protects your credibility."
+      },
+      {
+        "heading": "From Summary Numbers to Visuals",
+        "body": "Once conditional formulas or filters give you clean summaries, pick a chart that fits the question—sorted bar charts for category comparisons, line charts for time trends, scatter plots for relationships, and histograms for distributions—with clear units and takeaway titles."
+      }
+    ],
+    "example": {
+      "title": "Week 1 End-to-End Mini Audit",
+      "scenario": "A 5-row weekly order sheet needs total revenue, count of returns, and a visual choice before Friday's standup.",
+      "input": "Row 2: North | 1200 | Delivered\nRow 3: South | 800  | Returned\nRow 4: North | 2000 | Delivered\nRow 5: South | 'free' | Delivered",
+      "steps": [
+        "Tidy check: Replace 'free' in Row 5 Price with 0 and note 'Promo' in a separate Notes column.",
+        "Formula check: =SUMIF(A2:A5, \"North\", B2:B5) returns 3200; =COUNTIF(C2:C5, \"Returned\") returns 1.",
+        "Visual check: Compare North (3200) vs South (800) with a horizontal bar chart starting at 0."
+      ],
+      "result": "Clean numbers, accurate regional totals, and an honest bar chart ready in 2 minutes."
+    },
+    "commonMistake": "Rushing through quiz or analysis checks without pausing to verify why a formula or chart choice works. Always check data types and reference locks ($) before trusting an output.",
+    "keyTakeaways": [
+      "Follow Ask -> Collect -> Clean -> Analyse -> Visualise -> Decide.",
+      "Keep raw data rectangular, typed consistently, and free of merged cells.",
+      "Lock constants with $A$1 and summarize segments with SUMIF/COUNTIF.",
+      "Verify bar chart baselines start at 0 and pick chart types by question."
+    ]
+  },
+  {
+    "day": 7,
+    "summary": "Your first portfolio project turns 3 months of messy personal expenses into a clean, trustworthy Personal Finance Tracker Dashboard with KPI cards, category breakdowns, and actionable insights.",
+    "sections": [
+      {
+        "heading": "Designing a Clean Multi-Tab Workbook",
+        "body": "Never build charts directly on top of your raw transaction table. Separate your workbook into three clean tabs: 'Raw_Data' (tidy rows with Date, Category, Amount, Payment Mode, Note), 'Summary_Calc' (formulas and pivot summaries), and 'Dashboard' (KPI cards, charts, and your written insight note). This separation prevents accidental overwrites when new transactions are pasted in."
+      },
+      {
+        "heading": "Building Reliable Finance KPIs",
+        "body": "Decision-makers want key numbers at the top: Total Spend (=SUM), Average Monthly Spend (=Total/3), Biggest Category (=MAX or sorted summary), and Savings Rate (=(Income - Spend) / Income formatted as a percentage). Using cell references rather than hard-coded numbers means your KPI cards stay accurate whenever you log another expense."
+      },
+      {
+        "heading": "Choosing the Three Core Dashboard Charts",
+        "body": "Each of the three required charts answers a distinct financial question: a Line chart shows Monthly Spend Trend across the 3 months; a sorted horizontal Bar chart compares Spend by Category; and a 3–4 slice Donut or Stacked Bar shows Essential vs. Discretionary (or Payment Mode) share. Keep color consistent across charts so one category keeps one color."
+      },
+      {
+        "heading": "Writing a 5-Line Insight Note",
+        "body": "Numbers alone do not change behavior—interpretation does. Your insight note should state total spend and savings rate, highlight which category grew fastest or dominated the budget, note one surprising leak (such as frequent small delivery fees), and recommend one concrete action for next month."
+      }
+    ],
+    "example": {
+      "title": "Calculating Savings Rate and Top Category from 3 Months of Spend",
+      "scenario": "Monthly income is Rs 40,000 (Rs 1,20,000 over 3 months). Category totals are Rent Rs 45,000, Food Rs 24,000, Transport Rs 9,000, Shopping Rs 12,000.",
+      "input": "Total Income (3 mo) = 1,20,000\nTotal Spend = SUM(45000, 24000, 9000, 12000) = 90,000",
+      "steps": [
+        "Compute Total Savings: 1,20,000 - 90,000 = 30,000.",
+        "Compute Savings Rate: =(120000 - 90000) / 120000 = 0.25 -> 25%.",
+        "Compute Category Share for Food: =24000 / 90000 = 26.7% of total spend."
+      ],
+      "result": "KPI Cards: Total Spend Rs 90,000 | Savings Rate 25% | Biggest Category: Rent (50% of spend), Discretionary focus: Food (26.7%)."
+    },
+    "commonMistake": "Putting summary totals at the bottom of the Raw_Data tab and then accidentally including the total row inside SUM or Pivot ranges—which doubles every number!",
+    "keyTakeaways": [
+      "Separate Raw Data, Calculations, and Dashboard onto distinct tabs.",
+      "Savings Rate = (Income - Total Spend) / Income.",
+      "Pair KPI cards with trend (Line), category comparison (Bar), and top-spends views.",
+      "Always end a dashboard with a crisp insight note and one concrete next action."
+    ]
+  }
+]

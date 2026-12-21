@@ -1,0 +1,274 @@
+[
+  {
+    "day": 15,
+    "summary": "When datasets grow past hundreds of thousands of rows or span customers, orders, and products together, spreadsheets slow down and duplicate information. Relational databases solve this using structured tables linked by Primary Keys and Foreign Keys.",
+    "sections": [
+      {
+        "heading": "Why Databases Beat Spreadsheets at Scale",
+        "body": "Spreadsheets load everything into memory on one computer and struggle above roughly one million rows, while repeating customer names and addresses on every order row wastes space and causes update errors. A relational database stores each entity once in its own table on a server, enforces strict column types, supports millions of rows, and lets multiple analysts query live data safely using SQL."
+      },
+      {
+        "heading": "Tables, Schemas, and Primary Keys",
+        "body": "A database organizes tables inside a schema (like dataquest.orders). Every well-designed table has a Primary Key (PK)—a column (or pair of columns) whose value uniquely identifies each row and is never NULL, such as customer_id in Customers or order_id in Orders."
+      },
+      {
+        "heading": "Foreign Keys and Relationships",
+        "body": "Tables connect through Foreign Keys (FK)—a column in one table that references the Primary Key of another table. For example, orders.customer_id is a Foreign Key pointing to customers.customer_id. This creates a One-to-Many relationship (one customer can place many orders, while each order belongs to one customer). Many-to-Many relationships (many orders contain many products) are modeled using a bridge/junction table like order_items."
+      },
+      {
+        "heading": "ER Diagrams and SQL Dialects",
+        "body": "An Entity-Relationship (ER) diagram maps tables as boxes, lists their PK/FK columns, and draws lines with crow's-foot notation showing 1-to-many cardinalities. While core SQL (SELECT, JOIN, GROUP BY) works across PostgreSQL, MySQL, BigQuery, and Snowflake, small syntax differences—called SQL dialects—exist for date formatting or string concatenation."
+      }
+    ],
+    "example": {
+      "title": "Connecting Customers, Orders, and Products via Keys",
+      "scenario": "A small store tracks who bought what without repeating customer emails on every line item.",
+      "input": "customers (PK: customer_id, name, city)\norders (PK: order_id, FK: customer_id, order_date)\norder_items (PK: item_id, FK: order_id, FK: product_id, qty)\nproducts (PK: product_id, title, price)",
+      "steps": [
+        "customers -> orders is 1-to-Many via customer_id (one customer places many orders).",
+        "orders -> order_items and products -> order_items form two 1-to-Many links that resolve the Many-to-Many link between Orders and Products.",
+        "To change Priya's city, update just 1 row in customers instead of 50 rows in orders."
+      ],
+      "result": "Clean normalized schema: zero repeated customer profiles and zero multi-item comma lists stuffed into one cell."
+    },
+    "commonMistake": "Storing a comma-separated list like 'Shoes, Bag, Socks' in a single product_ids column inside Orders instead of using an order_items bridge table.",
+    "keyTakeaways": [
+      "Primary Key (PK) uniquely identifies each row in its table and cannot be NULL.",
+      "Foreign Key (FK) points to another table's Primary Key to link records.",
+      "One-to-Many links tables directly; Many-to-Many requires a junction table (order_items).",
+      "ER diagrams visualize tables, keys, and cardinalities before writing queries."
+    ]
+  },
+  {
+    "day": 16,
+    "summary": "SELECT, WHERE, and ORDER BY form the core vocabulary of SQL. With just these clauses, you can pull exact columns, filter rows cleanly with comparisons, patterns, and NULL checks, and sort top results.",
+    "sections": [
+      {
+        "heading": "SELECT, FROM, DISTINCT, and Aliases",
+        "body": "SELECT chooses which columns appear in your output, and FROM names the table. Use AS to give columns readable aliases (e.g., total_amount AS revenue), and SELECT DISTINCT city to list each unique city only once instead of repeating duplicates. Avoid SELECT * in final reports—ask only for the columns you need."
+      },
+      {
+        "heading": "Filtering Rows with WHERE",
+        "body": "WHERE filters rows before they are returned. Combine comparisons (=, != or <>, >, >=, <, <=) using AND (all must hold), OR (at least one holds), and NOT. When combining AND and OR, always wrap OR conditions in parentheses—WHERE city = 'Hyderabad' AND (status = 'Shipped' OR status = 'Delivered')—because AND binds tighter than OR."
+      },
+      {
+        "heading": "IN, BETWEEN, LIKE, and IS NULL",
+        "body": "Shortcuts make filters cleaner: IN ('Hyd', 'Pune', 'Kochi') replaces multiple OR checks; BETWEEN 500 AND 1500 matches an inclusive range; LIKE 'Pri%' matches strings starting with 'Pri' (% = any characters, _ = one character; ILIKE in PostgreSQL is case-insensitive). Crucially, missing values are never equal to anything—always test with IS NULL or IS NOT NULL, never = NULL."
+      },
+      {
+        "heading": "Sorting and Limiting Output",
+        "body": "ORDER BY sorts results ascending (ASC, default) or descending (DESC). Adding LIMIT 10 (at the very end of the query) returns only the top 10 rows—perfect for 'top 10 highest orders' or '5 most recent signups'."
+      }
+    ],
+    "example": {
+      "title": "Finding Top 5 High-Value Orders in Hyderabad",
+      "scenario": "Management asks for the 5 largest non-cancelled orders over Rs 5,000 in Hyderabad.",
+      "input": "Table orders(order_id, city, amount, status, order_date)",
+      "steps": [
+        "Pick needed columns with SELECT order_id, order_date, amount FROM orders.",
+        "Filter city, threshold, and valid status: WHERE city = 'Hyderabad' AND amount > 5000 AND status IS NOT NULL AND status <> 'Cancelled'.",
+        "Sort highest first and take 5 rows: ORDER BY amount DESC LIMIT 5."
+      ],
+      "result": "Returns cleanly sorted top 5 Hyderabad orders above Rs 5,000 without cancelled or null-status records."
+    },
+    "commonMistake": "Writing WHERE discount = NULL instead of WHERE discount IS NULL. In SQL, any comparison with NULL evaluates to UNKNOWN (never true), returning zero rows!",
+    "keyTakeaways": [
+      "SELECT picks columns; WHERE filters rows; ORDER BY sorts; LIMIT caps row count.",
+      "Always wrap OR inside parentheses when mixing with AND.",
+      "Use IS NULL / IS NOT NULL—never = NULL or != NULL.",
+      "Use IN for lists, BETWEEN for inclusive ranges, and LIKE '%' for pattern matching."
+    ]
+  },
+  {
+    "day": 17,
+    "summary": "GROUP BY and aggregate functions turn thousands of individual rows into clean summaries—revenue per category, orders per customer, or monthly average order value—while HAVING filters those aggregated groups.",
+    "sections": [
+      {
+        "heading": "Core Aggregate Functions and NULL Behavior",
+        "body": "SQL offers five workhorse aggregates: COUNT, SUM, AVG, MIN, and MAX. Watch how COUNT behaves: COUNT(*) counts every row in a group (including rows with NULLs), COUNT(phone) counts only rows where phone is NOT NULL, and COUNT(DISTINCT customer_id) counts unique customers. Similarly, SUM and AVG ignore NULLs rather than treating them as zero."
+      },
+      {
+        "heading": "Grouping Rules with GROUP BY",
+        "body": "When you mix regular columns with aggregates, every non-aggregated column in SELECT must appear in GROUP BY. For example, SELECT category, SUM(amount) FROM orders GROUP BY category creates one pile per category and sums each pile. Selecting order_date without grouping or aggregating it causes a SQL error because one category has many order dates."
+      },
+      {
+        "heading": "WHERE vs. HAVING",
+        "body": "Both filter data, but at different times! WHERE filters individual rows BEFORE grouping happens (e.g., WHERE status = 'Completed'). HAVING filters entire grouped summaries AFTER GROUP BY runs (e.g., HAVING SUM(amount) > 100000). You cannot put SUM(amount) inside WHERE."
+      },
+      {
+        "heading": "Logical Execution Order",
+        "body": "Even though you write SELECT first, SQL logically executes clauses in this order: 1. FROM -> 2. WHERE -> 3. GROUP BY -> 4. HAVING -> 5. SELECT -> 6. ORDER BY -> 7. LIMIT. Remembering this explains why column aliases created in SELECT work in ORDER BY, not in WHERE."
+      }
+    ],
+    "example": {
+      "title": "Finding High-Revenue Product Categories",
+      "scenario": "Show completed orders count and revenue by category, keeping only categories above Rs 1,00,000.",
+      "input": "orders(order_id, category, amount, status)",
+      "steps": [
+        "Filter out cancelled rows early with WHERE status = 'Completed'.",
+        "Group remaining rows: GROUP BY category and compute COUNT(*) AS orders, SUM(amount) AS revenue, AVG(amount) AS aov.",
+        "Keep high-earning groups with HAVING SUM(amount) > 100000, sorted by revenue DESC."
+      ],
+      "result": "Returns only categories exceeding Rs 1,00,000 in completed sales, cleanly sorted from highest to lowest."
+    },
+    "commonMistake": "Putting an aggregate like HAVING or SUM(amount) inside WHERE, or selecting an ungrouped column alongside GROUP BY.",
+    "keyTakeaways": [
+      "Every non-aggregated column in SELECT must be listed in GROUP BY.",
+      "COUNT(*) counts all rows; COUNT(col) skips NULLs; COUNT(DISTINCT col) counts unique values.",
+      "WHERE filters rows before grouping; HAVING filters groups after aggregation.",
+      "SQL executes: FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY -> LIMIT."
+    ]
+  },
+  {
+    "day": 18,
+    "summary": "Real questions span multiple tables—like pairing Orders with Customers to see who bought what. INNER JOIN returns only matching pairs, while LEFT JOIN keeps every row from the left table even when no match exists on the right.",
+    "sections": [
+      {
+        "heading": "Thinking in Matching Rows (INNER JOIN)",
+        "body": "When you join orders o INNER JOIN customers c ON o.customer_id = c.customer_id, SQL checks each row in orders for matching customer_id rows in customers. Only rows that find a match in BOTH tables survive. Give short aliases (o, c) and always qualify shared column names (o.customer_id) to prevent 'ambiguous column' errors."
+      },
+      {
+        "heading": "Preserving Unmatched Rows (LEFT JOIN)",
+        "body": "Suppose you want ALL customers and their total order count—including new signups who have placed 0 orders. An INNER JOIN would silently drop those 0-order customers! Instead, put customers on the left (FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id). Unmatched customers stay in the result with NULLs in the orders columns, and COUNT(o.order_id) safely returns 0 for them (unlike COUNT(*), which would return 1!)."
+      },
+      {
+        "heading": "ON vs. WHERE in a LEFT JOIN",
+        "body": "Be careful where you filter the right-hand table in a LEFT JOIN. If you write LEFT JOIN orders o ON c.id = o.customer_id WHERE o.status = 'Completed', that WHERE clause deletes rows where o.status is NULL—secretly turning your LEFT JOIN back into an INNER JOIN! Put right-table conditions inside the ON clause (AND o.status = 'Completed') if you want to keep unmatched left rows."
+      },
+      {
+        "heading": "Watching for Row Multiplication",
+        "body": "If Table A has 1 row for customer 10 and Table B has 3 orders for customer 10, joining A and B outputs 3 rows. Joining two tables on a non-unique column (or joining a many-to-many table accidentally) multiplies rows and inflates SUM(order_total). Always verify row counts before and after joining."
+      }
+    ],
+    "example": {
+      "title": "Counting Orders per Customer Including Zero-Order Signups",
+      "scenario": "Customers has Priya (2 orders) and Kiran (0 orders).",
+      "input": "customers: (1, 'Priya'), (2, 'Kiran')\norders: (101, cust=1, 500), (102, cust=1, 300)",
+      "steps": [
+        "Start FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id so Kiran stays in the result with NULL order columns.",
+        "Use COUNT(o.order_id) AS order_count and COALESCE(SUM(o.amount), 0) AS total_spent.",
+        "Group by c.customer_id, c.name."
+      ],
+      "result": "Priya: 2 orders, Rs 800 | Kiran: 0 orders, Rs 0 (whereas INNER JOIN or COUNT(*) would be wrong)."
+    },
+    "commonMistake": "Using COUNT(*) after a LEFT JOIN to count orders—which returns 1 for a customer with 0 orders because the NULL-padded customer row still exists! Always count COUNT(o.order_id).",
+    "keyTakeaways": [
+      "INNER JOIN keeps only matching rows; LEFT JOIN keeps all left rows plus matches.",
+      "After a LEFT JOIN, use COUNT(right_table.id) so unmatched rows count as 0, not 1.",
+      "Filtering the right table in WHERE removes NULL-padded rows and breaks LEFT JOIN.",
+      "Always join on proper keys and verify row counts against accidental multiplication."
+    ]
+  },
+  {
+    "day": 19,
+    "summary": "Beyond INNER and LEFT joins, analysts regularly hunt for missing relationships (anti-joins), compare rows against table averages using subqueries, stack query results with UNION, and join a table to itself.",
+    "sections": [
+      {
+        "heading": "Anti-Joins: Finding What Never Happened",
+        "body": "'Which customers signed up but never placed an order?' or 'Which products have never been sold?' are anti-join questions. Write them cleanly using LEFT JOIN ... WHERE right_table.key IS NULL: start from customers c LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL. Only customers with zero matching orders survive."
+      },
+      {
+        "heading": "RIGHT, FULL, and SELF Joins",
+        "body": "RIGHT JOIN mirrors LEFT JOIN (rarely needed—just flip the table order and use LEFT JOIN for clarity). FULL OUTER JOIN keeps unmatched rows from BOTH sides, useful when reconciling two lists. A SELF JOIN joins a table to itself using two aliases (e.g., employees e LEFT JOIN employees mgr ON e.manager_id = mgr.id) to link employees to managers or compare pairs."
+      },
+      {
+        "heading": "Subqueries, IN, and EXISTS",
+        "body": "A subquery is a SELECT inside parentheses—for instance, in WHERE to compare against a dynamic benchmark: WHERE total_spend > (SELECT AVG(total_spend) FROM customer_totals), or in FROM as a derived table. When testing membership, prefer EXISTS (or an anti-join) over NOT IN, because if the subquery returns even a single NULL, NOT IN silently returns zero rows!"
+      },
+      {
+        "heading": "Stacking Rows with UNION vs. UNION ALL",
+        "body": "While JOIN adds columns side-by-side, UNION stacks rows vertically from queries with matching column counts and types. UNION removes duplicate rows (slower), whereas UNION ALL keeps every row without deduplicating (faster and safer when combining non-overlapping sources like 2025_orders and 2026_orders)."
+      }
+    ],
+    "example": {
+      "title": "Finding Unsold Products and Above-Average Spenders",
+      "scenario": "Find products with zero sales using an anti-join, and customers spending above the overall average.",
+      "input": "products(product_id, title)\norder_items(item_id, product_id)",
+      "steps": [
+        "Anti-join for unsold products: SELECT p.product_id, p.title FROM products p LEFT JOIN order_items oi ON p.product_id = oi.product_id WHERE oi.item_id IS NULL.",
+        "Avoid NOT IN trap: if order_items.product_id could ever be NULL, NOT IN (...) returns empty results, whereas LEFT JOIN / IS NULL stays accurate.",
+        "Subquery in WHERE: compare each customer's total spend > (SELECT AVG(spend) FROM ...)."
+      ],
+      "result": "Reliably identifies dead stock and high-value customers without falling into the NULL NOT IN trap."
+    },
+    "commonMistake": "Using WHERE id NOT IN (SELECT foreign_id FROM other_table) when foreign_id can contain NULL—which causes SQL to return 0 rows.",
+    "keyTakeaways": [
+      "Anti-join pattern: LEFT JOIN right_table ON ... WHERE right_table.id IS NULL.",
+      "Prefer LEFT JOIN / IS NULL or NOT EXISTS over NOT IN when NULLs may exist.",
+      "SELF JOIN connects a table to itself (e.g., employee -> manager).",
+      "UNION deduplicates stacked results; UNION ALL keeps all rows faster."
+    ]
+  },
+  {
+    "day": 20,
+    "summary": "Week 3 Boss Review consolidates core SQL fluency: relational keys and ER schemas, filtering with WHERE and NULL checks, grouping and HAVING, INNER/LEFT/anti-joins, and subqueries.",
+    "sections": [
+      {
+        "heading": "Query Structure and Logical Order",
+        "body": "SQL executes FROM (and JOINs) first, then WHERE on individual rows, then GROUP BY and HAVING on groups, and finally SELECT, ORDER BY, and LIMIT. Knowing this order immediately resolves common errors around aliases, ungrouped columns, and WHERE vs. HAVING."
+      },
+      {
+        "heading": "NULL Discipline Across Clauses",
+        "body": "NULL means unknown, not zero or empty string. Check missing values with IS NULL / IS NOT NULL, remember COUNT(col) skips NULLs while COUNT(*) includes them, and avoid NOT IN when NULLs can appear in subqueries."
+      },
+      {
+        "heading": "Choosing the Right Join",
+        "body": "Use INNER JOIN when only matching records matter, LEFT JOIN when preserving unmatched left rows (like 0-order customers), and LEFT JOIN ... WHERE right.id IS NULL for anti-joins."
+      }
+    ],
+    "example": {
+      "title": "Week 3 SQL Sanity Check",
+      "scenario": "A query returns 0 rows unexpectedly while searching for inactive customers.",
+      "input": "Buggy: SELECT * FROM customers WHERE id NOT IN (SELECT customer_id FROM orders);",
+      "steps": [
+        "Check if orders.customer_id contains any NULL row—one NULL breaks NOT IN.",
+        "Rewrite cleanly as an anti-join: FROM customers c LEFT JOIN orders o ON c.id = o.customer_id WHERE o.order_id IS NULL.",
+        "Verify count matches total customers minus distinct customers in orders."
+      ],
+      "result": "Returns the exact list of inactive customers safely."
+    },
+    "commonMistake": "Guessing join types or forgetting how NULLs affect WHERE, COUNT(col), and NOT IN.",
+    "keyTakeaways": [
+      "PK is unique & non-null; FK links child rows to parent rows.",
+      "WHERE filters rows; HAVING filters grouped aggregates.",
+      "Use COUNT(right.id) after LEFT JOIN so unmatched items count as 0.",
+      "Use LEFT JOIN ... IS NULL or NOT EXISTS instead of NOT IN."
+    ]
+  },
+  {
+    "day": 21,
+    "summary": "Week 3's project puts your SQL skills to work on a real business investigation: tracing why Zenvo Mart's quarterly revenue dipped using 15 structured queries across filters, aggregations, joins, and subqueries.",
+    "sections": [
+      {
+        "heading": "Structuring a 15-Query SQL Investigation",
+        "body": "Start broad and narrow down like a detective. Begin with basic table exploration (row counts, date ranges, key checks) and 5 targeted WHERE filters, move to 5 GROUP BY / HAVING summaries (revenue by month, category, and city), and finish with 5 multi-table joins and subqueries to pinpoint inactive customers, unsold inventory, and below-average regions."
+      },
+      {
+        "heading": "Diagnosing Revenue Leaks",
+        "body": "Revenue leaks usually hide in specific segments rather than across the whole business. Compare order count vs. average order value by month, check return/cancellation rates by category, find customers who ordered last quarter but disappeared this quarter (anti-join), and identify top products out of stock or never sold."
+      },
+      {
+        "heading": "Writing Clean, Commented .sql Deliverables",
+        "body": "Number each query (-- Q1 through -- Q15), state the business question in a comment above it, use readable indentation and table aliases, and pair your .sql file with a concise 1-page summary stating 3 backed findings and 2 concrete next actions."
+      }
+    ],
+    "example": {
+      "title": "Sample Investigation Query: Repeat vs. Churned Customers",
+      "scenario": "Find customers who ordered in Q1 but placed zero orders in Q2.",
+      "input": "q1_customers vs q2_customers derived from orders(customer_id, order_date)",
+      "steps": [
+        "Filter Q1 orders to get distinct Q1 buyers.",
+        "LEFT JOIN to Q2 orders on customer_id AND order_date in Q2.",
+        "Filter WHERE q2.order_id IS NULL to list Q1 buyers who did not return in Q2."
+      ],
+      "result": "Pinpoints exact churned customer segment for a targeted win-back campaign."
+    },
+    "commonMistake": "Submitting 15 raw SQL queries with no comments or business summary—executives want to know what you found and what to do next, not just SELECT statements.",
+    "keyTakeaways": [
+      "Explore keys and row counts first before aggregating.",
+      "Decompose revenue drops into order volume, AOV, category, and retention.",
+      "Use LEFT JOIN / IS NULL to spot inactive buyers and unsold products.",
+      "Deliver well-commented SQL plus 3 evidence-backed findings and 2 actions."
+    ]
+  }
+]

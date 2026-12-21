@@ -1,0 +1,238 @@
+[
+  {
+    "day": 85,
+    "summary": "Your Capstone turns 12 weeks of skills into one end-to-end flagship portfolio project. Today covers choosing a compelling business question, verifying dataset quality and licensing before committing, defining success metrics, and writing a concrete milestone & risk plan.",
+    "sections": [
+      {
+        "heading": "Start with a Real Problem and Success Metrics",
+        "body": "Great capstones never start with 'I'll download a dataset and make random charts'. Start with a crisp problem statement and audience—such as 'Help a retail chain reduce Q3 inventory stockouts and excess markdowns' or 'Identify early drivers of hospital readmission'—and define 2–3 measurable success criteria (e.g., identify top 3 root causes, build interactive dashboard + validated model beating baseline by >=10% lift)."
+      },
+      {
+        "heading": "Dataset Vetting: Size, Quality, and Licensing",
+        "body": "Before committing to a topic, inspect the candidate dataset right away! Check: 1) Sufficient size and history (avoid tiny 50-row toys or massive 20 GB files your laptop can't load cleanly); 2) Real richness (enough dimensions, dates, and target signal—not pre-cleaned fake synthetic columns with zero nuance); 3) Open licence (Kaggle/UCI/govt open data you are legally allowed to publish on GitHub)."
+      },
+      {
+        "heading": "Scoping & Milestone Planning",
+        "body": "Guard against scope creep! A focused capstone covers one clear problem thoroughly across Clean -> Explore -> Analyze/Model -> Visualise -> Recommend, with daily milestones across Days 85–88 and explicit contingency plans if a dataset proves too sparse or leaky."
+      },
+      {
+        "heading": "Curated Domain Ideas",
+        "body": "Pick a domain that excites you or targets jobs you want: Retail/E-commerce (churn, basket/RFM, demand), SaaS/Subscription retention, HR Employee Attrition, Healthcare operations/no-shows, Banking/Credit default, or Public Civic data (transit delays, city air/energy metrics)."
+      }
+    ],
+    "example": {
+      "title": "Vetting a Capstone Pitch Before Writing Code",
+      "scenario": "Compare a weak vs. strong Day 85 Capstone Kickoff brief.",
+      "input": "Weak: 'Analyze Titanic dataset and run 5 ML models.'\nStrong: 'Diagnose telecom customer churn across 7,043 accounts to quantify early-tenure risk drivers, build a cost-aware churn warning model (beating baseline AUC >= 0.80), and propose 3 ROI-backed retention actions.'",
+      "steps": [
+        "Verify dataset: 7,043 rows, 21 real features, clear binary churn target, clean open licence.",
+        "Define scope & risk: Check for leakage columns early; fallback to secondary retail churn CSV if quality fails.",
+        "Set milestones: Day 86 Clean & EDA -> Day 87 Model/Dashboard -> Day 88 GitHub README."
+      ],
+      "result": "Original, business-focused capstone brief ready for execution."
+    },
+    "commonMistake": "Picking an overused toy dataset (like Titanic/Iris) or committing to a topic before opening the file to verify data quality and licence.",
+    "keyTakeaways": [
+      "Frame a specific business question, target audience, and measurable success criteria first.",
+      "Vet dataset size, richness, target signal, and public GitHub licensing on Day 1.",
+      "Write a milestone schedule and risk backup plan to prevent scope creep.",
+      "Choose realistic domain datasets (retail, churn, HR, finance, healthcare, civic) over toy datasets."
+    ]
+  },
+  {
+    "day": 86,
+    "summary": "Capstone Build Part I puts your cleaning, validation, and exploratory habits into full production mode—auditing raw quality, documenting every cleaning decision, running thorough EDA, and keeping notebooks cleanly reproducible.",
+    "sections": [
+      {
+        "heading": "End-to-End Cleaning & Assertions",
+        "body": "Treat your capstone raw file as read-only (`data/raw/`). Run a complete baseline audit (shape, dtypes, missingness %, duplicates, invalid ranges/negatives, typos), clean cleanly in reproducible functions, assert key constraints (`assert df['id'].is_unique`), and save cleaned output to `data/processed/`."
+      },
+      {
+        "heading": "Documenting Every Decision",
+        "body": "Every time you drop rows, impute missing values, or cap/segment an outlier, add a crisp note in Markdown explaining WHAT changed, HOW MANY rows were affected, and WHY it fits the domain—recruiters and technical reviewers look closely at how you reason through messy real data!"
+      },
+      {
+        "heading": "Deep Structured EDA",
+        "body": "Explore univariate distributions, bivariate comparisons against your target KPI, subgroup slices (checking for Simpson's paradox or confounders), and time patterns. Save 4–6 crystal-clear annotated charts into `reports/figures/` and record 3–5 prioritized hypotheses for Day 87."
+      },
+      {
+        "heading": "Reproducibility Hygiene",
+        "body": "Use relative project paths (`Path('data/raw/...')`), never hard-coded `C:\\Users\\YourName\\Desktop\\...` strings that break on another machine! Verify `Restart & Run All` executes top-to-bottom cleanly with zero errors."
+      }
+    ],
+    "example": {
+      "title": "Clean Capstone Folder & Reproducible Cleaning Check",
+      "scenario": "Structuring Day 86 artifacts so anyone cloning your repo can run Notebook 01 cleanly.",
+      "input": "repo/\n  data/raw/churn_raw.csv (read-only)\n  data/processed/churn_clean.parquet\n  notebooks/01_clean_and_eda.ipynb\n  reports/figures/",
+      "steps": [
+        "Load with relative Path('../data/raw/churn_raw.csv') inside 01_clean_and_eda.ipynb.",
+        "Log exact fixes: 'Coerced TotalCharges (11 blank strings for 0-tenure customers -> set to 0.0 and flagged); 0 duplicates.'",
+        "Run Restart & Run All -> exports churn_clean.parquet + 5 clean EDA PNGs."
+      ],
+      "result": "Rock-solid, reproducible foundation ready for Day 87 analysis & presentation."
+    },
+    "commonMistake": "Hard-coding absolute local computer paths, overwriting raw files, or jumping into modelling before cleaning and documenting baseline EDA.",
+    "keyTakeaways": [
+      "Keep `data/raw/` untouched and save cleaned data to `data/processed/`.",
+      "Use relative paths so notebooks run on any computer.",
+      "Log every cleaning decision with exact row counts and business rationale.",
+      "Verify `Restart & Run All` succeeds cleanly from cell 1 to the end."
+    ]
+  },
+  {
+    "day": 87,
+    "summary": "Capstone Build Part II turns cleaned exploration into validated analytical answers—choosing the right SQL/statistical/ML methods, sanity-checking results, designing executive visuals or dashboards, and pairing every finding with a concrete recommendation.",
+    "sections": [
+      {
+        "heading": "Choosing and Validating Your Core Methods",
+        "body": "Use the tools that best answer your capstone question—don't force ML if SQL cohorts + hypothesis testing solve it more clearly, and if you DO train an ML model, run proper CV Pipelines, check for target leakage, compare against a simple baseline, and evaluate business cost thresholds."
+      },
+      {
+        "heading": "Sanity-Checking Every Number",
+        "body": "Cross-check headline figures across SQL, pandas, and your dashboard so every slide reconciles 100%. Verify sample sizes (n), check confidence intervals or p-values where comparing segments, and test whether one extreme subgroup or outlier drives your whole conclusion."
+      },
+      {
+        "heading": "Polishing Explanatory Visuals & Recommendations",
+        "body": "Upgrade rough exploratory plots into crisp explanatory visuals (takeaway titles, muted context + focal accent color, direct labels, clean annotations). Pair EVERY major finding with a clear, practical recommendation stating who acts, how, and estimated impact—findings without recommendations leave stakeholders asking 'So what?'"
+      }
+    ],
+    "example": {
+      "title": "Connecting a Verified Finding to an Executive Recommendation",
+      "scenario": "Your Day 87 statistical + ML checks confirm contract type and early support tickets drive churn.",
+      "input": "Finding: Month-to-month buyers with >= 2 tickets in Month 1 churn at 54% (n=410) vs. 18% baseline (Chi-square p < 0.0001; top SHAP driver).",
+      "steps": [
+        "Double-check count & rate reconciliation against cleaned Parquet file (410 users, 221 churned = 53.9%).",
+        "Build a crisp sorted bar chart titled: 'Early Support Friction Triples Month-1 Churn (54% vs. 18%)'.",
+        "Write recommendation: 'Trigger proactive specialist callback + 1-month fee waiver after Ticket #2 for Month-1 users; A/B test over 30 days targeting -10 pp churn (~Rs 12L saved/quarter).'"
+      ],
+      "result": "Validated number + compelling chart + concrete actionable recommendation."
+    },
+    "commonMistake": "Presenting cool charts or model AUC scores with ZERO actionable business recommendations or unverified mismatched numbers across slides.",
+    "keyTakeaways": [
+      "Pick analytical/statistical/ML methods that directly serve the business question.",
+      "Reconcile all numbers across notebooks, SQL, and dashboards.",
+      "Upgrade visuals from exploratory sketches to annotated takeaway charts.",
+      "Pair every finding with a specific, impact-focused recommendation."
+    ]
+  },
+  {
+    "day": 88,
+    "summary": "A hiring manager or recruiter often gives your GitHub repository just 30 seconds. A tidy folder structure, clear charts embedded right inside a business-focused README, and clean reproducible notebooks turn code into interviews.",
+    "sections": [
+      {
+        "heading": "The 30-Second Recruiter Test",
+        "body": "Recruiters rarely open raw `.ipynb` files first—they read your `README.md` on the repo landing page! Within two scrolls, a visitor should see: 1) The business problem & headline findings (numbers up front!), 2) Embedded visual screenshots of your top 2–3 charts/dashboard, 3) Recommendations & impact, and 4) Clean project structure & how to run."
+      },
+      {
+        "heading": "Anatomy of a Standout README",
+        "body": "Skip READMEs that only say 'Tools used: Python, pandas, matplotlib'. Structure yours cleanly: Project Overview & Business Question -> Dataset & Scope -> Key Findings (with 2–3 crisp PNGs embedded via Markdown `![alt](reports/figures/chart.png)`) -> Methodology Summary -> Actionable Recommendations -> Repo Structure & How to Reproduce (`pip install -r requirements.txt`)."
+      },
+      {
+        "heading": "Tidy Repo & Notebook Hygiene",
+        "body": "Keep clean folders (`data/`, `notebooks/`, `src/`, `reports/figures/`, `README.md`, `requirements.txt`), name files cleanly (`01_cleaning_eda.ipynb`, not `Untitled3_FINAL_v2.ipynb`), clear messy debug print dumps, and never commit secret API keys or `.env` files (add them to `.gitignore`!)."
+      },
+      {
+        "heading": "Portfolio Page & LinkedIn Summary",
+        "body": "Pin your top 2–3 repositories on GitHub, link your capstone in a concise LinkedIn Featured post sharing ONE surprising chart + business insight (not just 'Here is my code'), and include live dashboard/slide links."
+      }
+    ],
+    "example": {
+      "title": "Upgrading a Weak README to a Recruiter-Ready Showcase",
+      "scenario": "Rewrite a generic README opener for your churn capstone.",
+      "input": "Weak: 'This repo uses pandas and sklearn to analyze telecom churn.'\nStrong: 'Telecom Churn Diagnosis & Retention Strategy — Identified segments driving 61% of early churn across 7,043 accounts and built a leakage-free warning model achieving 0.84 ROC-AUC (2.4x lift in top 20% outreach).'",
+      "steps": [
+        "Place the 3-bullet Key Findings + Recommendations right below the title.",
+        "Embed 2 annotated PNG charts so visuals load immediately on GitHub.",
+        "Add a short 'How to Run' block with `requirements.txt` and clean relative folder map."
+      ],
+      "result": "Recruiters see business impact, visual polish, and technical rigor in 20 seconds."
+    },
+    "commonMistake": "Writing a README that only lists library names, committing huge messy `Untitled2.ipynb` dumps with no embedded images, or leaving `.env` credentials in git history.",
+    "keyTakeaways": [
+      "Put business question, quantified findings, and embedded charts at the top of README.md.",
+      "Keep repo folders tidy and files cleanly numbered (no `Final_v2_test.ipynb`).",
+      "Include `requirements.txt` and exact run instructions; exclude `.env` secrets via `.gitignore`.",
+      "Share your insight + chart on GitHub pinned repos and LinkedIn."
+    ]
+  },
+  {
+    "day": 89,
+    "summary": "Turning skills into job offers requires strong impact-focused resume bullets, crisp technical recall across SQL/pandas/statistics, structured product-case thinking, and memorable STAR behavioral stories.",
+    "sections": [
+      {
+        "heading": "Impact-Style Resume Bullets",
+        "body": "Never list passive duties ('Responsible for cleaning Excel files and running SQL'). Use the Action + Tool + Quantified Result formula: 'Built a 4-CTE PostgreSQL cohort retention pipeline across 50k+ orders, uncovering a 14 pp Month-1 mobile checkout drop and guiding a UX fix projected to recover Rs 18L/quarter.'"
+      },
+      {
+        "heading": "Technical Screening: SQL, pandas, and Statistics",
+        "body": "Expect live timed drills on the essentials: SQL joins vs. anti-joins (`LEFT JOIN ... IS NULL`), `GROUP BY` vs. `HAVING`, `DENSE_RANK()` / `LAG()` window functions; pandas `.groupby().agg()`, `.merge(validate=...)`, handling `NaN`; and core stats (mean vs. median, p-value meaning, SRM, Precision vs. Recall on imbalanced classes, target leakage)."
+      },
+      {
+        "heading": "Analytical Product Case Questions",
+        "body": "Interviewers love open cases like 'Daily orders dropped 15% yesterday—walk me through how you investigate.' Stay structured: 1) Clarify metric & confirm it's not a logging/data outage; 2) Slice internally (Device, Region, Channel, New vs. Returning, Funnel step); 3) Check external shifts (holiday, competitor, pricing/release); 4) Form top hypotheses and next verification queries."
+      },
+      {
+        "heading": "Behavioral Interviews with STAR",
+        "body": "Prepare 4–5 authentic stories using STAR: Situation (brief context), Task (your goal), Action (what YOU specifically did, including handling messy data or pushback), and Result (measurable outcome + what you learned). Keep each story crisp at ~90 seconds."
+      }
+    ],
+    "example": {
+      "title": "Rewriting a Weak Resume Bullet with Action + Tool + Impact",
+      "scenario": "Upgrade a generic Day 70 / Day 84 project description for a resume.",
+      "input": "Weak: 'Made a Power BI dashboard and ran logistic regression on bank data.'",
+      "steps": [
+        "Highlight Star Schema & executive decision impact: 'Engineered a Power BI Executive Sales Dashboard (Star Schema + DAX measures) tracking 48k orders across 4 regions, replacing 4 hours/week of manual reporting.'",
+        "Highlight ML + cost tradeoff: 'Trained a leakage-free Gradient Boosting targeting pipeline (Python/scikit-learn, 0.80 CV ROC-AUC), lifting telemarketing conversion 2.5x within top-20% call capacity.'"
+      ],
+      "result": "Bullets showcase business outcomes, scale, and concrete tools in two crisp lines each."
+    },
+    "commonMistake": "Writing task-only resume bullets ('Used SQL and Excel') with zero outcomes, or panicking and guessing randomly during open-ended 'metric dropped 15%' case interviews.",
+    "keyTakeaways": [
+      "Resume bullets: Strong Action Verb + Method/Tool + Quantified Outcome.",
+      "Drill core SQL windows/anti-joins, pandas groupby/merge, and stats/A/B pitfalls.",
+      "Approach 'Metric dropped X%' cases systematically: Data sanity -> Internal slices -> Funnel/External -> Hypotheses.",
+      "Structure behavioral answers concisely with STAR (focusing most time on Action & Result)."
+    ]
+  },
+  {
+    "day": 90,
+    "summary": "Graduation Day celebrates completing your 90-day journey across all six worlds—from Spreadsheet Village and SQL Vault through Python Jungle, Statistics Peaks, Dashboard City, and Summit Observatory. Rehearse a crisp 5-minute capstone pitch, defend your choices calmly, and map your next growth steps.",
+    "sections": [
+      {
+        "heading": "Delivering a Crisp 5-Minute Capstone Presentation",
+        "body": "Five minutes flies by (~600–700 spoken words, 5–6 clean slides). Budget time deliberately: 45s Hook & SCQA Problem -> 60s Data & Key Quality Choices -> 2m Core Findings & Visuals/Model -> 60s Quantified Recommendations & Impact -> 15s Clean Close. Never read slides word-for-word—let clean visual headlines anchor your voice."
+      },
+      {
+        "heading": "Defending Analytical Choices Under Questions",
+        "body": "Reviewers test depth by asking 'Why median instead of mean?', 'Why drop call duration?', or 'How do you know this isn't correlation without cause?' Answer in three beats: state your choice, give the concrete reason/tradeoff, and note any caveat or follow-up check honestly."
+      },
+      {
+        "heading": "Capstone Rubric & Certification Checklist",
+        "body": "Great capstones excel across five pillars: Correctness (clean math, zero leakage, accurate joins/stats), Insight (non-obvious 'why', not just surface counts), Clarity (clean charts & executive SCQA story), Process (reproducible code, documented cleaning), and Creativity (thoughtful framing & actionable impact). Certificate readiness requires >=70% overall, all 12 weekly projects submitted, capstone submitted, and >=70% on the final exam."
+      },
+      {
+        "heading": "Your Next-Step Analyst Roadmap",
+        "body": "Graduation is Day 1 of continuous growth. Depending on your target role, deepen into: Advanced SQL & dbt/data warehousing (BigQuery/Snowflake), Cloud & orchestration basics, deeper Experimentation or ML deployment, and deep Domain expertise (fintech, e-commerce, healthcare, or SaaS)."
+      }
+    ],
+    "example": {
+      "title": "5-Minute Capstone Pitch Time Budget",
+      "scenario": "Pacing your final graduation presentation cleanly without rushing recommendations.",
+      "input": "Total = 5:00 minutes | 5 Slides",
+      "steps": [
+        "0:00–0:45 (Slide 1): SCQA Hook + Headline Verdict & Estimated Impact.",
+        "0:45–1:45 (Slide 2): Dataset scope, cleaning highlights, and methodology check.",
+        "1:45–3:45 (Slides 3–4): Top 2–3 quantified drivers/model lift with annotated visuals.",
+        "3:45–5:00 (Slide 5): Prioritized Recommendations, KPIs to monitor, Limitations & Close."
+      ],
+      "result": "Confident, unhurried 5-minute pitch that lands recommendations cleanly with time to spare."
+    },
+    "commonMistake": "Reading dense paragraphs off slides word-for-word or spending 4 minutes explaining CSV cleaning and leaving only 15 seconds for findings and recommendations.",
+    "keyTakeaways": [
+      "Rehearse your 5-minute pitch aloud with a timer so Recommendations get full emphasis.",
+      "Never read slides word-for-word—speak to the insight while visuals support you.",
+      "Defend methodological choices calmly with clear tradeoffs and honest caveats.",
+      "Keep building after graduation: deepen SQL/warehousing, experimentation, and domain mastery."
+    ]
+  }
+]

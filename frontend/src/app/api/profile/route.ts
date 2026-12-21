@@ -42,7 +42,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
-  if (!isTrustedOrigin(request.headers.get("origin"))) {
+  const hostHeader = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!isTrustedOrigin(request.headers.get("origin"), hostHeader)) {
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   }
 

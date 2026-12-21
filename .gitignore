@@ -1,16 +1,11 @@
-# Generated build and dependency output
-**/node_modules/
-**/.next/
-**/out/
-**/coverage/
-**/tsconfig.tsbuildinfo
+.env
+.env.*
+!.env.example
 
-# Local environment and secret files; keep the safe template
-**/.env*
-!**/.env.example
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
 
-# Local logs and editor/OS artifacts
-**/*.log
-handover/*.zip
-.DS_Store
-Thumbs.db
+*.log

@@ -1,0 +1,269 @@
+[
+  {
+    "day": 64,
+    "summary": "Business Intelligence (BI) turns raw metrics into decision-ready dashboards. Knowing the difference between vanity metrics and true SMART KPIs—plus dimensions, measures, and table grain—stops you from building pretty screens nobody uses.",
+    "sections": [
+      {
+        "heading": "Metrics vs. KPIs and Vanity Traps",
+        "body": "Every KPI is a metric, but not every metric is a KPI! Total cumulative downloads or raw page views are often Vanity Metrics: they always tick upward and make slides look good, yet never tell you what to change. A Key Performance Indicator (KPI) ties directly to a business goal with a clear target, owner, and decision trigger—such as 30-Day Repeat Purchase Rate >= 25%."
+      },
+      {
+        "heading": "Leading vs. Lagging Indicators & KPI Trees",
+        "body": "Lagging indicators measure final outcomes after the fact (Quarterly Revenue, Annual Churn). Leading indicators give early warning signals you can still influence (Cart Abandonment Rate, Day-7 Activation, Delivery Delay > 4 Days). A KPI Tree links top-level lagging goals down to driver metrics: Revenue = Active Buyers × Orders/Buyer × Average Order Value."
+      },
+      {
+        "heading": "SMART KPIs, Dimensions, Measures, and Grain",
+        "body": "Good KPIs are SMART: Specific, Measurable, Achievable, Relevant, and Time-bound. In BI data models, Measures are the numbers you aggregate (Revenue, Quantity, Profit), while Dimensions are the descriptive attributes you slice by (Region, Category, Month). Grain defines exactly what one row represents (e.g., one order_item vs. one order)—mixing grains causes double-counting!"
+      },
+      {
+        "heading": "Three Dashboard Archetypes",
+        "body": "Match dashboard design to who uses it: Strategic dashboards serve executives weekly/monthly (high-level KPIs vs. targets); Operational dashboards serve ops teams hourly/daily (live stuck orders, SLA alerts); Analytical dashboards let analysts slice and explore root causes across dimensions."
+      }
+    ],
+    "example": {
+      "title": "Replacing a Vanity Metric with a KPI Tree",
+      "scenario": "The CEO asks for 'a dashboard' showing cumulative total signups (which only ever goes up!).",
+      "input": "Vanity: Cumulative Signups = 1,20,000\nActionable KPI Tree: Monthly Revenue = Active Buyers × Orders/Buyer × AOV",
+      "steps": [
+        "Replace 'Cumulative Signups' with 'Monthly Active Buyers' and 'Day-30 Retention %' (leading driver).",
+        "Define SMART target: Raise 30-day repeat purchase rate from 18% to 24% by Q3 (Owner: Retention Lead).",
+        "Attach dimensions (City, Category, Channel) so managers can pinpoint where repeat rate lags."
+      ],
+      "result": "One clear KPI Tree turns an aimless dashboard request into an actionable weekly scorecard."
+    },
+    "commonMistake": "Building a dashboard packed with 20 vanity metrics (cumulative totals, raw hits) without agreeing on the decision each KPI informs.",
+    "keyTakeaways": [
+      "Vanity metrics look flattering but drive zero decisions; KPIs have clear goals, targets, and owners.",
+      "Pair lagging outcome KPIs (Revenue) with leading early indicators (Activation, SLA delays).",
+      "Measures are numbers aggregated; Dimensions are categories you slice by; Grain is what one row represents.",
+      "Choose Strategic, Operational, or Analytical layout based on the audience's cadence."
+    ]
+  },
+  {
+    "day": 65,
+    "summary": "Before dragging a single chart onto Power BI or Tableau, you connect multiple messy sources (CSV, Excel, SQL) cleanly through Power Query / Data Prep and lock down exact column types.",
+    "sections": [
+      {
+        "heading": "Connecting to Multiple Data Sources",
+        "body": "Real company data rarely lives in one file: product targets might sit in an Excel sheet, historical logs in CSVs, and live orders in PostgreSQL. BI tools like Power BI Desktop and Tableau Public connect to all three simultaneously, letting you combine tables inside one unified data model."
+      },
+      {
+        "heading": "Power Query / Data Prep Essentials",
+        "body": "Power Query (in Power BI) and Tableau Prep act as a repeatable recipe recorder: every step—promoting Row 1 to headers, removing unused columns, trimming spaces, splitting codes, replacing nulls, or merging lookup tables—is saved as an ordered script ('Applied Steps') that replays automatically on every refresh!"
+      },
+      {
+        "heading": "Setting Data Types Before Modelling",
+        "body": "Always verify every column's data type inside the prep layer BEFORE building visuals: IDs and postal codes as Text (so leading zeros stay and Power BI doesn't try to SUM customer_id!), money as Decimal/Fixed Decimal, dates as Date, and quantities as Whole Number. Fixing types early prevents broken relationships and wrong aggregations."
+      },
+      {
+        "heading": "Scheduled Refresh vs. Live Queries",
+        "body": "Importing data into an in-memory engine (like Power BI Import / Tableau Extract) makes slicers blazingly fast, and refreshes on a schedule (e.g., daily at 7 a.m.). DirectQuery/Live mode reads the database on every click—useful for real-time operational boards, though slower if the database isn't tuned."
+      }
+    ],
+    "example": {
+      "title": "Cleaning 3 Sources with Applied Steps in Power Query",
+      "scenario": "You load Orders (SQL), Store Targets (Excel), and Product Catalog (CSV).",
+      "input": "Orders.csv has 'order_date' as text, 'postal_code' as integer (dropping leading 0s), and 3 unused internal debug columns.",
+      "steps": [
+        "Step 1: Remove the 3 unused columns early to shrink model memory.",
+        "Step 2: Change 'postal_code' to Text and 'order_date' using Locale (DD/MM/YYYY -> Date).",
+        "Step 3: Trim product category names and click 'Close & Apply'—every step replays automatically on next Refresh!"
+      ],
+      "result": "A clean, fast, refresh-ready BI model with zero manual Excel prep next Monday."
+    },
+    "commonMistake": "Leaving IDs or PIN codes as numeric types (causing BI tools to auto-sum customer_id = 482,910!) or skipping data-type validation before building charts.",
+    "keyTakeaways": [
+      "BI tools unify SQL databases, Excel targets, and CSVs inside one model.",
+      "Power Query Applied Steps create a repeatable cleaning pipeline on every Refresh.",
+      "Set exact types early—keep IDs/ZIPs as Text and dates/money strictly typed.",
+      "Drop unused columns in prep to keep BI files lean and fast."
+    ]
+  },
+  {
+    "day": 66,
+    "summary": "Why do two dashboards sometimes show different revenue numbers for the exact same month? Clean Star Schema data modelling (Fact vs. Dimension tables) and reusable Measures (DAX / Calculated Fields) guarantee one single source of truth.",
+    "sections": [
+      {
+        "heading": "Star Schema: Fact vs. Dimension Tables",
+        "body": "A Star Schema organizes your BI model cleanly with a central Fact table (events/transactions like Fact_Orders containing keys, dates, quantities, and amounts) surrounded by smaller Dimension tables (Dim_Customers, Dim_Products, Dim_Date) describing who, what, where, and when. Always create a dedicated Dim_Date calendar table for time intelligence!"
+      },
+      {
+        "heading": "Cardinality and Filter Direction",
+        "body": "Link Dimension tables to the Fact table with 1-to-Many (1:*) single-direction relationships—filters flow cleanly DOWNHILL from Dim_Customers (1) to Fact_Orders (*). Avoid accidental Many-to-Many (*:*) relationships or unnecessary bi-directional filters, which cause ambiguous filter paths and wildly wrong totals."
+      },
+      {
+        "heading": "Why Measures Beat Calculated Columns",
+        "body": "A Calculated Column (row-by-row math stored in memory) works for static attributes like 'Order Tier', while a Measure (dynamic formula evaluated at query time based on active slicers) MUST be used for ratios! For example, Profit Margin = DIVIDE(SUM(Fact[Profit]), SUM(Fact[Revenue])) computes correctly across any city or month slice, whereas averaging a row-level margin column gives mathematically wrong weighted results!"
+      },
+      {
+        "heading": "Essential DAX & Tableau Calculations",
+        "body": "Learn core dynamic measures: DIVIDE(num, den, 0) avoids division-by-zero errors safely; CALCULATE([Revenue], Dim_Date[Year] = 2026) modifies filter context; TOTALYTD([Revenue], Dim_Date[Date]) and YoY growth compare across time; and in Tableau, Fixed LOD expressions ({FIXED [Customer] : MIN([OrderDate])}) lock aggregation grain cleanly."
+      }
+    ],
+    "example": {
+      "title": "Why You Must Use a Measure for Profit Margin (Not Row Averages)",
+      "scenario": "Order 1: Revenue Rs 100, Profit Rs 50 (50% margin). Order 2: Revenue Rs 900, Profit Rs 90 (10% margin).",
+      "input": "Total Revenue = 1000 | Total Profit = 140",
+      "steps": [
+        "Wrong (averaging row margin column): (50% + 10%) / 2 = 30% (WRONG!).",
+        "Right (BI Measure): DIVIDE(SUM(Orders[Profit]), SUM(Orders[Revenue])) = 140 / 1000 = 14.0%!",
+        "When a user filters by City or Quarter, the Measure dynamically re-sums numerator and denominator at the new slice."
+      ],
+      "result": "Measures always compute weighted, slicer-accurate ratios across any dashboard view."
+    },
+    "commonMistake": "Creating Many-to-Many relationships by linking two Fact tables directly without shared Dimensions, or averaging a pre-computed percentage column instead of writing a DIVIDE(SUM, SUM) measure.",
+    "keyTakeaways": [
+      "Star Schema: one central Fact table linked 1:* single-direction to Dimension tables (including Dim_Date).",
+      "Use Measures (not row-level calculated columns) for sums, averages, and especially ratios.",
+      "DIVIDE(num, den) guards against zero denominators cleanly.",
+      "CALCULATE (Power BI) and LODs (Tableau) control filter context explicitly."
+    ]
+  },
+  {
+    "day": 67,
+    "summary": "Cluttered dashboards get ignored. Applying visual hierarchy (F and Z reading patterns), clean grid alignment, purposeful whitespace, restrained color, and wireframing first turns dense numbers into effortless executive pages.",
+    "sections": [
+      {
+        "heading": "F and Z Visual Hierarchy Patterns",
+        "body": "Eye-tracking studies show readers scan screens in an F-pattern (across the top row, then down the left edge) or Z-pattern. Anchor your page title, refresh date, and 3–5 headline KPI cards (with target/vs-prior-period deltas) along the very top, place the primary trend and ranking charts in the middle band, and tuck detailed tables at the bottom."
+      },
+      {
+        "heading": "Wireframing, Grids, and Whitespace",
+        "body": "Sketch a rough 5-minute wireframe on paper or boxes before dragging BI visuals! Snap cards and charts onto a consistent invisible grid (e.g., 12-column grid with uniform 16px gaps) and leave breathing room (whitespace) around cards—never shrink fonts or cram 10 tiny visuals onto one page."
+      },
+      {
+        "heading": "Color Restraint, Formatting, and Accessibility",
+        "body": "Limit yourself to 1 neutral canvas (soft off-white #f6f7fb), crisp white cards, 1 primary brand color, and 1 semantic alert/highlight color. Format numbers consistently (Rs 12.4L everywhere, not Rs 1243891.2 in one card and 1.2M in another), use high-contrast text, and test colorblind safety."
+      },
+      {
+        "heading": "Mobile Layout & Scannability",
+        "body": "Many executives check dashboards on phones between meetings! Build dedicated vertical stacked mobile layouts for key KPIs and top 2 charts instead of forcing desktop multi-column grids onto tiny screens."
+      }
+    ],
+    "example": {
+      "title": "Fixing a Cluttered 11-Chart Dashboard Wireframe",
+      "scenario": "A draft dashboard has 11 mismatched charts, no KPI deltas, and 5 font sizes.",
+      "input": "Draft: 3 pie charts + 4 gauge dials + 4 unsorted tables jammed edge-to-edge.",
+      "steps": [
+        "Wireframe a clean 3-band grid: Band 1 = 4 KPI cards (value + YoY % delta); Band 2 = Monthly Trend Line + Sorted Category Bar; Band 3 = Top Regions Bar + Actionable Exception Table.",
+        "Replace gauge dials and 3D pies with crisp KPI cards and sorted horizontal bars.",
+        "Unify number formatting (Rs L, 1 decimal), card padding, and insight titles."
+      ],
+      "result": "Page drops from 11 noisy widgets to 4 KPIs + 3–4 sharp visuals with clear reading flow."
+    },
+    "commonMistake": "Opening Power BI/Tableau and dragging 12 random charts onto the canvas without wireframing the F/Z hierarchy first.",
+    "keyTakeaways": [
+      "Follow F/Z reading order: Title & KPIs on top, main charts center, details bottom.",
+      "Wireframe layout and grid alignment before building visuals.",
+      "Show context on every KPI card (actual vs. target or vs. prior period %).",
+      "Keep whitespace generous, palettes restrained, and units consistent."
+    ]
+  },
+  {
+    "day": 68,
+    "summary": "Great BI dashboards invite exploration without breaking layout: slicers, cross-filtering, date/category drill-downs, hover tooltips, and drill-through detail pages let the CEO click 'Hyderabad' and see every metric respond smoothly.",
+    "sections": [
+      {
+        "heading": "Slicers and Cross-Filtering",
+        "body": "Slicers provide explicit page/report-level filters (Date range, Region, Segment), while cross-filtering lets clicking a bar (e.g., 'Electronics') dynamically filter all other visuals on the page. Watch out for conflicting slicers or misleading cross-highlight defaults—in Power BI, switch bar interactions from 'Highlight' to 'Filter' when highlighting partial slivers gets hard to read."
+      },
+      {
+        "heading": "Hierarchies, Drill-Down, and Drill-Through",
+        "body": "Group natural levels into a Hierarchy—Year -> Quarter -> Month, or Category -> Subcategory -> Product—so viewers start at a clean high-level chart and click Drill-Down only when they want finer detail. Drill-Through lets a user right-click a specific store or customer and jump to a dedicated Detail Profile page already filtered to that single entity."
+      },
+      {
+        "heading": "Rich Tooltips and Bookmarks",
+        "body": "Keep the main canvas clean by tucking secondary metrics (order count, return %, prior-year delta) into custom hover Tooltips! Bookmarks save preset views (like 'Executive Overview' vs. 'Discount Deep-Dive' or a 'Reset All Filters' button) so non-technical users never get lost."
+      },
+      {
+        "heading": "Parameters, Performance, and Row-Level Security",
+        "body": "Parameters let users test 'what-if' inputs (e.g., a Top-N slider showing Top 5 vs. Top 20 products). Keep pages responsive (< 2–3 sec load) by limiting visuals per page and avoiding sluggish high-cardinality slicers. When sharing company-wide, Row-Level Security (RLS) restricts each regional manager to viewing only their own region's rows."
+      }
+    ],
+    "example": {
+      "title": "Adding Seamless Exploration Without Cluttering the Main Page",
+      "scenario": "The CEO wants monthly trends, subcategory breakdowns, and raw order details when needed.",
+      "input": "Main Page: KPIs + Monthly Trend + Category Bar + Region Slicer",
+      "steps": [
+        "Build a Date Hierarchy (Year -> Month) and Category Hierarchy (Category -> Subcategory) for click-to-drill-down.",
+        "Configure hover Tooltip on Category bars to display Margin %, Return Rate, and YoY growth without extra page charts.",
+        "Add a 'Reset Filters' Bookmark button and a Drill-Through page ('Order Details') for deep inspections."
+      ],
+      "result": "Clean 4-visual executive page that effortlessly expands into rich detail on click or hover."
+    },
+    "commonMistake": "Adding 8 separate filter slicers on one page that contradict each other or leave users confused with no 'Reset Filters' button, or overloading a single page with 15 slow visuals.",
+    "keyTakeaways": [
+      "Keep main page clean; put granular details in Hierarchies, Tooltips, and Drill-Through pages.",
+      "Verify Edit Interactions so clicking a bar filters sibling charts cleanly instead of confusing partial highlights.",
+      "Include a 'Reset Filters' bookmark for effortless executive navigation.",
+      "Use Row-Level Security (RLS) when different managers should see only their assigned territory."
+    ]
+  },
+  {
+    "day": 69,
+    "summary": "Week 10 Boss Review solidifies your BI engineering and design foundation: SMART KPIs and KPI trees, Power Query data prep, Star Schema modelling and DAX/LOD measures, layout hierarchy, and clean interactive controls.",
+    "sections": [
+      {
+        "heading": "KPIs, Prep, and Star Schema Modelling",
+        "body": "Replace vanity metrics with SMART leading/lagging KPIs mapped to decisions. Enforce strict data types in Power Query (keeping IDs/ZIPs as Text), separate Fact transactions from Dimension lookup tables in a 1:* Star Schema with Dim_Date, and write dynamic Measures (using DIVIDE) instead of averaging row-level ratios."
+      },
+      {
+        "heading": "Layout Design & Interactivity",
+        "body": "Wireframe F/Z hierarchy with top KPI cards (plus vs-target deltas), keep whitespace and formatting consistent, and reveal depth progressively via hierarchies, tooltips, drill-through pages, and a Reset Filters bookmark."
+      }
+    ],
+    "example": {
+      "title": "Week 10 BI Troubleshooting Drill",
+      "scenario": "Two team dashboards report different April revenue and wrong profit margins.",
+      "input": "Issue A: Many-to-many join between two Fact tables.\nIssue B: Averaged row-level Profit% column.",
+      "steps": [
+        "Fix A: Introduce shared Dim_Date and Dim_Product tables so both Fact tables connect 1:* cleanly.",
+        "Fix B: Replace AVERAGE(row_margin) with a dynamic Measure: DIVIDE(SUM(Profit), SUM(Revenue))."
+      ],
+      "result": "Both dashboards reconcile to the exact penny across every slicer."
+    },
+    "commonMistake": "Using Many-to-Many table joins, summing IDs stored as numbers, or averaging pre-computed percentage columns.",
+    "keyTakeaways": [
+      "Measures (DIVIDE(SUM, SUM)) guarantee accurate weighted ratios across filters.",
+      "Star Schema (1:* from Dimensions to Facts + Dim_Date) prevents ambiguous totals.",
+      "Set column types in Power Query before building visuals.",
+      "Combine clean F/Z layout with drill-downs, tooltips, and Reset Filters."
+    ]
+  },
+  {
+    "day": 70,
+    "summary": "Week 10's project delivers the Executive Sales Dashboard the CEO asked for on Day 64—built on a clean Star Schema, reliable DAX/calculated measures, F-pattern layout, and intuitive slicers and drill-downs.",
+    "sections": [
+      {
+        "heading": "Model & Measures Foundation",
+        "body": "Load cleaned orders, customers, products, and a Dim_Date table into a proper 1:* Star Schema. Create core measures: Total Revenue, Total Orders, Average Order Value (DIVIDE([Revenue], [Orders])), Profit Margin %, MoM/YoY % Growth, and Revenue vs. Target."
+      },
+      {
+        "heading": "Executive Layout & KPI Context",
+        "body": "Follow top-left F-pattern hierarchy: Title + last refresh timestamp + top KPI cards showing both current value AND vs-prior-period / vs-target delta. Pair with 3 focused visuals: Monthly Revenue vs. Target (Line), Revenue & Margin by Category (Sorted Bar), and Regional Performance (Bar/Map)."
+      },
+      {
+        "heading": "Thoughtful Interactivity & Documentation",
+        "body": "Add clean top/side slicers (Year/Quarter, Region, Segment), Category -> Subcategory drill-down, hover tooltips with order volume & return rate, a Drill-Through Order Detail view, a Reset Filters button, and a metric definitions note."
+      }
+    ],
+    "example": {
+      "title": "Executive Sales Dashboard Blueprint",
+      "scenario": "Answering the CEO's Monday morning questions in one interactive BI screen.",
+      "input": "KPIs: Revenue Rs 2.4Cr (+14% YoY) | Orders 48,200 | AOV Rs 498 | Margin 22.4% (+1.1 pp)",
+      "steps": [
+        "Verify Star Schema relationships: Dim_Date, Dim_Customer, Dim_Product -> Fact_Orders (all 1:* single-direction).",
+        "Test clicking 'Hyderabad' on Region slicer: all 4 KPI cards and 3 charts filter accurately to Hyderabad with zero broken ratios.",
+        "Hover over 'Electronics' bar to inspect Return Rate and YoY growth in the custom tooltip."
+      ],
+      "result": "A crisp, reconciled, interactive Executive Sales Dashboard ready for leadership meetings."
+    },
+    "commonMistake": "Building visuals directly on one giant unmodeled flat CSV with raw averages and 10 cluttered slicers.",
+    "keyTakeaways": [
+      "Build on a clean Star Schema with Dim_Date and explicit 1:* relationships.",
+      "Always pair headline KPIs with YoY or Target comparison context.",
+      "Use dynamic DIVIDE measures for AOV and Margin %.",
+      "Test every slicer, drill-down, tooltip, and Reset Filters button before sharing."
+    ]
+  }
+]

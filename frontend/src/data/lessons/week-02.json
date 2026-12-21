@@ -1,0 +1,274 @@
+[
+  {
+    "day": 8,
+    "summary": "Real analytics rarely lives in a single spreadsheet tab. Lookups connect two tables using a shared key—like matching customer_id in Orders to pull each buyer's name, city, and segment from Customers.",
+    "sections": [
+      {
+        "heading": "What a Lookup Key Is",
+        "body": "A key is a column shared between two tables that identifies matching records, such as customer_id or product_sku. Always match on unique IDs rather than customer names, because two different customers can share the name 'Priya Sharma' while an ID like CUST-1042 points to exactly one person."
+      },
+      {
+        "heading": "VLOOKUP and Its Classic Pitfalls",
+        "body": "VLOOKUP(lookup_value, table_array, col_index_num, [range_lookup]) searches vertically down the first column of table_array and returns a value from col_index_num columns to the right. Two classic traps break VLOOKUP: omitting the fourth argument (FALSE or 0) defaults to approximate match and silently returns wrong rows, and inserting a new column inside the lookup table breaks the hard-coded col_index_num."
+      },
+      {
+        "heading": "XLOOKUP and INDEX-MATCH",
+        "body": "XLOOKUP(lookup_value, lookup_array, return_array, [if_not_found]) solves VLOOKUP's flaws: it defaults to exact match, can look up to the left or right, selects only the two needed columns, and lets you supply a custom fallback message when an ID is missing. In older Excel versions without XLOOKUP, INDEX(return_col, MATCH(value, lookup_col, 0)) achieves the same flexibility."
+      },
+      {
+        "heading": "Handling Unmatched Keys with IFERROR",
+        "body": "When an order contains a customer_id that does not exist in Customers, lookup formulas return #N/A. Wrapping VLOOKUP or INDEX-MATCH in =IFERROR(formula, \"Missing Customer\")—or passing \"Missing Customer\" as XLOOKUP's 4th argument—turns ugly errors into searchable labels so you can audit orphan records instead of breaking downstream sums."
+      }
+    ],
+    "example": {
+      "title": "Pulling Customer City into an Orders Table",
+      "scenario": "Sheet 'Orders' has customer_id in A2:A4. Sheet 'Customers' stores customer_id in A2:A3 and city in B2:B3.",
+      "input": "Customers: C101 -> Pune | C102 -> Kochi\nOrders: ORD-1 (C102), ORD-2 (C101), ORD-3 (C999)",
+      "steps": [
+        "Use XLOOKUP in Orders column C: =XLOOKUP(A2, Customers!$A$2:$A$3, Customers!$B$2:$B$3, \"Unknown\")",
+        "ORD-1 matches C102 -> returns 'Kochi'. ORD-2 matches C101 -> returns 'Pune'.",
+        "ORD-3 searches for C999, finds no match, and cleanly returns 'Unknown' instead of #N/A."
+      ],
+      "result": "Every order now carries its city, and filtering for 'Unknown' immediately reveals orphan order ORD-3."
+    },
+    "commonMistake": "Writing =VLOOKUP(A2, Customers!A:D, 3) without the 4th argument FALSE (exact match), or forgetting $ locks on the lookup table before dragging down.",
+    "keyTakeaways": [
+      "Join tables on unique IDs (customer_id), never on names.",
+      "Always specify FALSE (0) for exact matches in VLOOKUP.",
+      "Prefer XLOOKUP (or INDEX-MATCH) so inserting columns does not break lookups.",
+      "Use IFERROR or XLOOKUP's if_not_found argument to flag unmatched keys cleanly."
+    ]
+  },
+  {
+    "day": 9,
+    "summary": "Pivot Tables summarize thousands of raw transaction rows in seconds without writing a single formula. By dragging fields into Rows, Columns, Values, and Filters, you can slice revenue by region, month, and category effortlessly.",
+    "sections": [
+      {
+        "heading": "The Four Pivot Table Areas",
+        "body": "Every Pivot Table has four drop zones. Rows creates one summary row per unique value (such as Region). Columns spreads unique values across the top (such as Month). Values performs math—Sum, Count, Average, Min, or Max—on numeric fields (such as Revenue). Filters lets you restrict the entire table to one slice (such as Year = 2026)."
+      },
+      {
+        "heading": "Sum vs. Count and Grouping Dates",
+        "body": "Watch the Values box closely: if a numeric column contains even one blank or text cell, Excel defaults to 'Count of Revenue' instead of 'Sum of Revenue'. You can also right-click any date in Rows or Columns and choose Group -> Months and Years to turn daily timestamps into clean monthly columns."
+      },
+      {
+        "heading": "Slicers, Pivot Charts, and Calculated Fields",
+        "body": "Slicers are clickable visual filter buttons (such as Region or Segment pills) that can control multiple Pivot Tables at once. Pairing a Pivot Table with a Pivot Chart creates an instant interactive visual, while Calculated Fields let you compute derived ratios—like Profit Margin = Profit / Revenue—directly inside the pivot."
+      },
+      {
+        "heading": "Remembering to Refresh",
+        "body": "Unlike regular cell formulas (=SUM), Pivot Tables hold a snapshot in a cache. If you fix a typo or paste 50 new orders into your source table, the Pivot Table does NOT update until you right-click it and click Refresh (or Refresh All)."
+      }
+    ],
+    "example": {
+      "title": "Summarizing 5 Orders into a Region × Quarter Matrix",
+      "scenario": "Leadership wants total revenue and order count for North and South across Q1 and Q2.",
+      "input": "North Q1: 1000, 1500 | North Q2: 2000\nSouth Q1: 800 | South Q2: 1200",
+      "steps": [
+        "Drag 'Region' to Rows and 'Quarter' to Columns.",
+        "Drag 'Revenue' to Values (ensure aggregation is set to Sum) to get North (Q1: 2500, Q2: 2000) and South (Q1: 800, Q2: 1200).",
+        "Insert a Slicer on 'Category' and attach a Clustered Column Pivot Chart."
+      ],
+      "result": "A dynamic matrix showing Grand Total Rs 6,500 (North Rs 4,500, South Rs 2,000) that filters cleanly with one click."
+    },
+    "commonMistake": "Adding or correcting rows in the raw data sheet and forgetting to click PivotTable Analyze -> Refresh, leading to stale numbers in your presentation.",
+    "keyTakeaways": [
+      "Rows = vertical categories, Columns = horizontal categories, Values = Sum/Count/Average, Filters = page-level scope.",
+      "Check if blanks forced Values to default to Count instead of Sum.",
+      "Group date fields into Months/Quarters instead of showing 365 individual days.",
+      "Always click Refresh after editing underlying data."
+    ]
+  },
+  {
+    "day": 10,
+    "summary": "Dirty data quietly ruins even the smartest charts and formulas. Today covers the five dimensions of data quality and practical spreadsheet cleaning steps—removing duplicates, trimming invisible spaces, and handling blanks while preserving your original raw file.",
+    "sections": [
+      {
+        "heading": "The Five Data-Quality Dimensions",
+        "body": "Analysts evaluate datasets across five dimensions: Completeness (are required values present rather than blank?), Uniqueness (are entities or order IDs free of accidental duplicates?), Validity (do values match allowed formats or ranges, like positive prices?), Consistency (is 'Hyderabad' spelled the same way everywhere?), and Accuracy (do recorded values match reality?)."
+      },
+      {
+        "heading": "Keeping the Raw Sheet Untouched",
+        "body": "Never clean directly on top of your only copy of raw data. Duplicate the raw tab first (or keep 'Raw_Locked' untouched) and perform every edit on a 'Working_Clean' tab. If you ever accidentally delete rows or break a formula, you can verify against the original raw record and log exact before-and-after row counts."
+      },
+      {
+        "heading": "Removing Duplicates, Spaces, and Non-Printing Characters",
+        "body": "True duplicate rows inflate revenue and counts—use Remove Duplicates after inspecting whether two rows share the exact same order_id. Text inconsistencies often hide invisible extra spaces: TRIM(cell) removes leading, trailing, and repeated middle spaces (turning '  Priya   Nair ' into 'Priya Nair'), while CLEAN(cell) strips non-printing line breaks and control characters."
+      },
+      {
+        "heading": "Handling Blanks: Delete, Fill, or Flag",
+        "body": "Do not blindly delete every row with a blank cell! Delete only if the row is an unusable empty record or duplicate. Fill blanks when there is a safe rule (for example, filling missing Discount with 0 or forward-filling a known group). Otherwise, flag missing values as 'Unknown' or keep them explicit so you do not bias averages or hide incomplete tracking."
+      }
+    ],
+    "example": {
+      "title": "Cleaning 4 Messy Order Rows and Writing a Cleaning Log",
+      "scenario": "A CSV export contains duplicate IDs, extra whitespace, and a missing city.",
+      "input": "Row 1: ORD-10 | '  Asha  ' | Pune | 500\nRow 2: ORD-10 | 'Asha' | Pune | 500\nRow 3: ORD-11 | 'Rohan' | '' | 900",
+      "steps": [
+        "Copy data to 'Working_Clean' tab, keeping 'Raw_Data' untouched.",
+        "Apply =TRIM(B2) to turn '  Asha  ' into 'Asha', then paste values and run Remove Duplicates on OrderID -> 1 duplicate row (ORD-10) removed.",
+        "For ORD-11's blank City, flag it as 'Unknown' instead of deleting a valid Rs 900 order, and record all 3 steps in a Cleaning Log."
+      ],
+      "result": "Clean dataset: 2 valid unique orders totaling Rs 1,400 instead of 3 inflated rows totaling Rs 1,900."
+    },
+    "commonMistake": "Deleting every row that has a blank cell in an optional column—which can erase 30% of valid revenue and bias your entire analysis.",
+    "keyTakeaways": [
+      "Always preserve an untouched Raw tab and document edits in a cleaning log.",
+      "Know the 5 quality dimensions: completeness, uniqueness, validity, consistency, accuracy.",
+      "Use TRIM for extra spaces and CLEAN for invisible non-printing characters.",
+      "Decide deliberately whether to delete, fill, or flag blanks."
+    ]
+  },
+  {
+    "day": 11,
+    "summary": "Beyond duplicates and spaces, messy datasets often mix regional date formats, inconsistent letter casing, and extreme outlier values. Learning text functions, mapping tables, and the 1.5 × IQR rule helps you standardize and audit records reliably.",
+    "sections": [
+      {
+        "heading": "Solving Ambiguous Dates",
+        "body": "A string like '12/03/2025' means 12 March in DD/MM/YYYY regions and 3 December in MM/DD/YYYY regions. When importing CSVs, use Text to Columns or locale-aware parsing (DATEVALUE / DATE(year, month, day)) so every date becomes a real serial date displayed consistently as YYYY-MM-DD."
+      },
+      {
+        "heading": "Text Standardization and Splitting",
+        "body": "Spreadsheets offer simple text helpers: UPPER(\"hyd\") -> \"HYD\", PROPER(\"rOHan meHTa\") -> \"Rohan Mehta\", LEFT(text, n) and MID(text, start, n) to slice codes like 'HYD-2026-01', and TEXTJOIN(\", \", TRUE, range) to combine clean parts while skipping blanks."
+      },
+      {
+        "heading": "Mapping Tables for Spelling Variants",
+        "body": "Find-and-Replace gets tedious when a city appears as 'Hyd', 'hydrabad', 'HYDERABAD', and 'Secunderabad'. Instead, build a small two-column Mapping Table (Raw_Spelling -> Standard_Name) and apply XLOOKUP to standardize hundreds of variants in one repeatable step."
+      },
+      {
+        "heading": "Spotting Outliers with the 1.5 × IQR Rule",
+        "body": "Extreme numbers (like Quantity = 5,000 when typical orders are 1–5) could be a typo or a real wholesale buyer. Using quartiles Q1 (25th percentile) and Q3 (75th percentile), compute IQR = Q3 - Q1. Any value below Q1 - 1.5×IQR or above Q3 + 1.5×IQR is flagged as an outlier to inspect—not deleted blindly."
+      }
+    ],
+    "example": {
+      "title": "Detecting an Order Quantity Outlier with 1.5 × IQR",
+      "scenario": "A sorted list of 7 order quantities has Q1 = 2 and Q3 = 6.",
+      "input": "Sorted quantities: [1, 2, 2, 4, 5, 6, 25]",
+      "steps": [
+        "Calculate IQR = Q3 - Q1 = 6 - 2 = 4.",
+        "Calculate upper fence = Q3 + 1.5 × IQR = 6 + (1.5 × 4) = 12.",
+        "Check values against 12: 25 > 12, so 25 is flagged as a statistical outlier for review."
+      ],
+      "result": "Order quantity 25 is flagged ('Check if wholesale or typo') instead of silently distorting average order size."
+    },
+    "commonMistake": "Assuming DD/MM and MM/DD dates parsed correctly without checking day > 12 rows, or deleting every outlier before checking whether it is a genuine VIP/wholesale order.",
+    "keyTakeaways": [
+      "Parse dates with explicit locale or YYYY-MM-DD so 12/03 never flips month and day.",
+      "Use PROPER/UPPER/LEFT/MID/TEXTJOIN and Mapping Tables + XLOOKUP to standardize text.",
+      "IQR = Q3 - Q1; flag values beyond Q1 - 1.5×IQR or Q3 + 1.5×IQR.",
+      "Flag and investigate outliers before deciding whether to keep, cap, or remove them."
+    ]
+  },
+  {
+    "day": 12,
+    "summary": "An Excel dashboard pulls cleaned data and Pivot summaries onto one clean, scannable executive screen. Thoughtful hierarchy, linked slicers, sparklines, and source notes make numbers trustworthy in a 9 a.m. meeting.",
+    "sections": [
+      {
+        "heading": "Layout Hierarchy and Top-Left Anchoring",
+        "body": "Readers scan screens from top-left to bottom-right. Place your headline KPI cards (Total Revenue, Orders, Average Order Value, Return Rate) along the top row, main trend and comparison charts in the center, and granular breakdown tables below. Aim for 3–4 focused charts per screen with generous whitespace instead of cramming 12 widgets onto one sheet."
+      },
+      {
+        "heading": "Connecting Pivot Charts and Slicers",
+        "body": "Instead of building static screenshots, tie KPI cards directly to Pivot cells (or GETPIVOTDATA / clean summary cells) and insert Slicers for key filters like Region or Quarter. Use 'Report Connections' on each slicer so clicking 'South' updates every chart and KPI card simultaneously."
+      },
+      {
+        "heading": "Sparklines and Consistent Formatting",
+        "body": "Sparklines are tiny word-sized line or column charts embedded inside single cells next to a category name to show a 12-week trend without needing a giant chart. Keep currency units, decimal places, font sizes, and color meanings identical across the whole page."
+      },
+      {
+        "heading": "Documenting Sources and Assumptions",
+        "body": "Every decision-ready dashboard includes a concise Notes box or Documentation tab stating the data source, last refresh timestamp, filters applied (e.g., 'Cancelled orders excluded'), and metric formulas. That transparency saves you when an executive asks, 'Where did this number come from?'"
+      }
+    ],
+    "example": {
+      "title": "Structuring a One-Screen Sales Dashboard",
+      "scenario": "You need a clean layout for Monday's 5-minute leadership sync.",
+      "input": "Top Row: 4 KPI Cards (Revenue Rs 12.4L | Orders 2,480 | AOV Rs 500 | Returns 3.2%)\nLeft Panel: Slicers (Region, Quarter)\nCenter: Line Chart (Monthly Revenue) + Sorted Bar Chart (Category Revenue)\nFooter: Data source & date note",
+      "steps": [
+        "Link the 4 KPI cards directly to the Summary Pivot tab so they recalculate on Refresh.",
+        "Connect the Region and Quarter slicers via Report Connections to all Pivot Charts.",
+        "Add a footer note: 'Source: Zenvo Orders Jan–Jun 2026, excluding test/cancelled orders.'"
+      ],
+      "result": "Executives immediately spot top KPIs, slice by Region in one click, and trust how every figure was calculated."
+    },
+    "commonMistake": "Packing 8+ mismatched charts onto one screen with no clear visual hierarchy and no note explaining whether cancelled orders were included or excluded.",
+    "keyTakeaways": [
+      "Place the most important KPIs in the top-left / top row where eyes land first.",
+      "Use Report Connections so one slicer filters multiple Pivot Charts together.",
+      "Sparklines add compact trend context inside summary rows.",
+      "Always include a notes box documenting data source, date range, and exclusions."
+    ]
+  },
+  {
+    "day": 13,
+    "summary": "Week 2 Boss Review tests your mastery of combining tables with lookups, summarizing at speed with Pivot Tables, auditing data quality across five dimensions, fixing dates and outliers, and assembling clean Excel dashboards.",
+    "sections": [
+      {
+        "heading": "Joining & Summarizing Safely",
+        "body": "Before summarizing multi-table spreadsheets, connect tables on unique IDs using XLOOKUP or exact-match VLOOKUP(..., FALSE) wrapped in error handling. Then summarize cleanly with Pivot Tables—always checking Sum vs. Count and clicking Refresh whenever source data updates."
+      },
+      {
+        "heading": "End-to-End Cleaning Discipline",
+        "body": "Protect the raw sheet, trim invisible spaces with TRIM/CLEAN, deduplicate on reliable keys, standardize inconsistent spellings via mapping tables, parse ambiguous dates consistently, and inspect statistical outliers using the 1.5 × IQR fences rather than deleting blindly."
+      },
+      {
+        "heading": "Executive-Ready Dashboards",
+        "body": "Place top KPIs at the top-left, connect slicers across charts via Report Connections, avoid clutter, and document your data definitions and refresh dates so stakeholders trust every number."
+      }
+    ],
+    "example": {
+      "title": "Week 2 Pre-Meeting Checklist",
+      "scenario": "Before sending your cleaned retail workbook, run a 4-point sanity check.",
+      "input": "1. XLOOKUP fallback check\n2. TRIM + Remove Duplicates check\n3. Date & IQR outlier log\n4. Pivot Refresh + Notes box",
+      "steps": [
+        "Verify zero unhandled #N/A lookup errors remain.",
+        "Confirm raw data tab is untouched and cleaning log lists exact row counts changed.",
+        "Click Refresh All so every Pivot Chart and KPI card matches the cleaned dataset."
+      ],
+      "result": "A zero-surprise workbook ready for executive questions."
+    },
+    "commonMistake": "Rushing through lookup, pivot, and cleaning decisions without checking exact-match flags, date locales, or Pivot refresh state.",
+    "keyTakeaways": [
+      "XLOOKUP avoids VLOOKUP's column-index fragility and defaults to exact match.",
+      "Pivot Tables require Refresh after source edits.",
+      "Standardize spelling variants with a mapping table and check outliers via 1.5 × IQR.",
+      "Top-left KPIs, connected slicers, and clear notes make dashboards executive-ready."
+    ]
+  },
+  {
+    "day": 14,
+    "summary": "Week 2's capstone project brings together multi-store retail data cleanup, rigorous audit logging, Pivot analysis, and a polished one-page leadership dashboard.",
+    "sections": [
+      {
+        "heading": "Protecting Raw Data & Structuring Your Cleaning Log",
+        "body": "Store data from the three retail branches in a locked or untouched 'Raw_Data' tab. In a separate 'Cleaning_Log' tab, record every transformation—column name, issue found (duplicates, trailing spaces, mixed date formats, negative prices), action taken, and exact count of affected rows—so any teammate can audit your numbers."
+      },
+      {
+        "heading": "Applying Standardizations Across Stores",
+        "body": "Combine the three store files with matching columns, remove exact duplicate orders, run TRIM/CLEAN on customer and product names, standardize category/city variants using a mapping table + XLOOKUP, convert text dates to ISO YYYY-MM-DD, and flag price/quantity outliers via 1.5 × IQR."
+      },
+      {
+        "heading": "Building Pivots and Slicers for Leadership",
+        "body": "From the clean table, build Pivot summaries for Revenue by Region, Monthly Revenue Trend, and Top Product Categories. Assemble a single-screen Dashboard tab with 4 KPI cards at the top, 3 clean charts, connected Region and Category slicers, and a concise documentation note."
+      }
+    ],
+    "example": {
+      "title": "Sample Cleaning Log Entry for Multi-Store Retail Data",
+      "scenario": "Three store exports show 'Hyd ', '13/04/2026' text dates, and 18 duplicate order rows.",
+      "input": "Total raw rows = 3,018 | Duplicates = 18 | Trailing spaces = 142 | Outliers (>Q3+1.5×IQR) = 4",
+      "steps": [
+        "Log Step 1: Removed 18 duplicate order_id rows -> 3,000 rows remain.",
+        "Log Step 2: Trimmed whitespace and mapped 'Hyd'/'hyd' -> 'Hyderabad' (142 cells standardized).",
+        "Log Step 3: Flagged 4 extreme bulk orders in an Outlier_Flag column rather than deleting them, then refreshed all Pivots."
+      ],
+      "result": "Leadership receives a transparent cleaning log plus a live, slicer-enabled retail dashboard."
+    },
+    "commonMistake": "Cleaning three store files with three inconsistent ad-hoc edits instead of combining into one clean schema and logging every row count change.",
+    "keyTakeaways": [
+      "Always preserve Raw_Data untouched before cleaning.",
+      "Record issue, action, and exact affected row count in a Cleaning_Log tab.",
+      "Use mapping tables + XLOOKUP to unify store naming variants.",
+      "Refresh Pivots and connect slicers across all dashboard charts."
+    ]
+  }
+]

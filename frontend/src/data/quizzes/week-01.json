@@ -1,0 +1,1717 @@
+[
+  {
+    "day": 1,
+    "questions": [
+      {
+        "id": "d1-q1",
+        "q": "A manager says, 'Our app feels slow.' Which question is best for an analyst to investigate first?",
+        "o": [
+          "Why do users complain so much?",
+          "Did average checkout load time on Android rise in May compared to April?",
+          "Can we rebuild the app in Python?",
+          "Should we lower product prices?"
+        ],
+        "a": 1,
+        "e": "A strong analytical question is measurable and specifies what metric, platform, and time window to compare."
+      },
+      {
+        "id": "d1-q2",
+        "q": "What is the very first step in the 6-step data analysis cycle?",
+        "o": [
+          "Clean",
+          "Collect",
+          "Ask",
+          "Visualise"
+        ],
+        "a": 2,
+        "e": "The cycle begins with Ask so you know exactly what data to collect and why."
+      },
+      {
+        "id": "d1-q3",
+        "q": "In the 6-step cycle, which step comes immediately after Collect?",
+        "o": [
+          "Clean",
+          "Decide",
+          "Ask",
+          "Visualise"
+        ],
+        "a": 0,
+        "e": "After collecting raw data, you clean missing values, duplicates, and formatting errors before analysing."
+      },
+      {
+        "id": "d1-q4",
+        "q": "Which sequence correctly lists all six steps of the analysis cycle in order?",
+        "o": [
+          "Collect, Ask, Analyse, Clean, Decide, Visualise",
+          "Ask, Collect, Clean, Analyse, Visualise, Decide",
+          "Ask, Clean, Collect, Visualise, Analyse, Decide",
+          "Clean, Collect, Ask, Analyse, Decide, Visualise"
+        ],
+        "a": 1,
+        "e": "The full workflow runs Ask -> Collect -> Clean -> Analyse -> Visualise -> Decide."
+      },
+      {
+        "id": "d1-q5",
+        "q": "A single row reading 'Order 109, Rs 640, Pune, 2026-05-10' is an example of:",
+        "o": [
+          "Raw data",
+          "Prescriptive insight",
+          "A KPI dashboard",
+          "A forecast"
+        ],
+        "a": 0,
+        "e": "An individual unprocessed transaction record is raw data."
+      },
+      {
+        "id": "d1-q6",
+        "q": "Calculating 'Total Pune revenue in May was Rs 2,40,000, up 8% from April' turns raw records into:",
+        "o": [
+          "Unstructured text",
+          "Information",
+          "Predictive modelling",
+          "Data cleaning"
+        ],
+        "a": 1,
+        "e": "Summarized and contextualized numbers are information."
+      },
+      {
+        "id": "d1-q7",
+        "q": "What distinguishes an insight from plain information?",
+        "o": [
+          "An insight uses bigger fonts",
+          "An insight explains why something happened and suggests an action",
+          "An insight contains more raw rows",
+          "An insight only comes from machine learning"
+        ],
+        "a": 1,
+        "e": "Insight connects a pattern in the information to a cause and a clear business decision."
+      },
+      {
+        "id": "d1-q8",
+        "q": "'What were total sales by region last quarter?' is an example of which type of analysis?",
+        "o": [
+          "Descriptive",
+          "Diagnostic",
+          "Predictive",
+          "Prescriptive"
+        ],
+        "a": 0,
+        "e": "Descriptive analysis summarizes what happened in the past."
+      },
+      {
+        "id": "d1-q9",
+        "q": "'Why did delivery delays double in Bengaluru last Tuesday?' is an example of:",
+        "o": [
+          "Descriptive analysis",
+          "Diagnostic analysis",
+          "Predictive analysis",
+          "Prescriptive analysis"
+        ],
+        "a": 1,
+        "e": "Diagnostic analysis investigates the root cause behind an observed change."
+      },
+      {
+        "id": "d1-q10",
+        "q": "'Which customers are most likely to cancel their subscription next month?' belongs to:",
+        "o": [
+          "Descriptive analysis",
+          "Diagnostic analysis",
+          "Predictive analysis",
+          "Data collection"
+        ],
+        "a": 2,
+        "e": "Predictive analysis estimates future outcomes using historical patterns."
+      },
+      {
+        "id": "d1-q11",
+        "q": "'Which discount offer should we send to at-risk customers to maximize net retention?' is:",
+        "o": [
+          "Descriptive analysis",
+          "Prescriptive analysis",
+          "Data cleaning",
+          "Raw data"
+        ],
+        "a": 1,
+        "e": "Prescriptive analysis recommends the best decision or action to take."
+      },
+      {
+        "id": "d1-q12",
+        "q": "Which tool is best suited for extracting and joining records stored across multi-million-row relational database tables?",
+        "o": [
+          "PowerPoint",
+          "SQL",
+          "Notepad",
+          "A pie chart"
+        ],
+        "a": 1,
+        "e": "SQL is purpose-built for querying and aggregating relational databases at scale."
+      },
+      {
+        "id": "d1-q13",
+        "q": "When should an analyst reach for a Business Intelligence (BI) tool like Power BI or Tableau?",
+        "o": [
+          "When stakeholders need recurring, interactive dashboards updated from live data",
+          "Only when a table has 5 rows",
+          "To replace database primary keys",
+          "To type manual notes"
+        ],
+        "a": 0,
+        "e": "BI tools specialize in interactive dashboards and recurring executive reporting."
+      },
+      {
+        "id": "d1-q14",
+        "q": "Why is starting with a tool instead of a question considered a common mistake?",
+        "o": [
+          "Tools cost money to open",
+          "You risk producing charts that do not answer any real decision",
+          "Excel forbids sorting without SQL",
+          "Charts cannot show dates"
+        ],
+        "a": 1,
+        "e": "Tool-first work often produces busy visuals with no decision value."
+      },
+      {
+        "id": "d1-q15",
+        "q": "Why does 'Clean' come before 'Analyse' in the workflow?",
+        "o": [
+          "Visuals always hide typos",
+          "Dirty values like duplicates and wrong units distort averages and totals",
+          "Cleaning automatically builds dashboards",
+          "Databases cannot store clean text"
+        ],
+        "a": 1,
+        "e": "Unclean data leads to misleading sums, counts, and conclusions."
+      },
+      {
+        "id": "d1-q16",
+        "q": "A data analyst notices average order value stayed Rs 500 while monthly revenue fell 20%. What is the clearest immediate deduction?",
+        "o": [
+          "Prices doubled",
+          "Order volume dropped",
+          "Shipping became free",
+          "Tax rates increased"
+        ],
+        "a": 1,
+        "e": "Since revenue equals order count times average order value, stable AOV with lower revenue means fewer orders."
+      },
+      {
+        "id": "d1-q17",
+        "q": "Which role focuses mainly on building reliable data pipelines and storage tables rather than presenting business insights?",
+        "o": [
+          "Data Engineer",
+          "Graphic Designer",
+          "Copywriter",
+          "Sales Representative"
+        ],
+        "a": 0,
+        "e": "Data Engineers build and maintain pipelines, warehouses, and reliable data infrastructure."
+      },
+      {
+        "id": "d1-q18",
+        "q": "Which step in the analysis cycle converts findings into bar charts, line trends, or summary tables for stakeholders?",
+        "o": [
+          "Collect",
+          "Clean",
+          "Visualise",
+          "Ask"
+        ],
+        "a": 2,
+        "e": "Visualise presents patterns visually so non-technical stakeholders grasp them quickly."
+      },
+      {
+        "id": "d1-q19",
+        "q": "Which statement is an actionable business decision rather than just raw data?",
+        "o": [
+          "Order #55 cost Rs 320",
+          "Customer ID is 8841",
+          "Pause afternoon ads in Zone B where cost per order exceeded Rs 450",
+          "There are 1,200 rows in the CSV"
+        ],
+        "a": 2,
+        "e": "Pausing ads in a specific unprofitable zone is a concrete decision backed by a metric."
+      },
+      {
+        "id": "d1-q20",
+        "q": "Why is Python especially useful in an analyst's toolkit compared with manual spreadsheet work?",
+        "o": [
+          "It replaces the need to ask questions",
+          "It automates repeatable cleaning and handles large datasets reliably",
+          "It only works with images",
+          "It prevents anyone from reading numbers"
+        ],
+        "a": 1,
+        "e": "Python scripts automate repetitive transformations and scale easily beyond spreadsheet limits."
+      }
+    ]
+  },
+  {
+    "day": 2,
+    "questions": [
+      {
+        "id": "d2-q1",
+        "q": "In a tidy dataset of customer orders, what should each row represent?",
+        "o": [
+          "A decorative section title",
+          "A single order or observation",
+          "All orders from one month merged together",
+          "A summary total"
+        ],
+        "a": 1,
+        "e": "Tidy data stores one observation per row and one variable per column."
+      },
+      {
+        "id": "d2-q2",
+        "q": "Which of the following is an example of nominal categorical data?",
+        "o": [
+          "Customer satisfaction: Poor, Fair, Good",
+          "Payment method: UPI, Card, Cash",
+          "Order amount in rupees",
+          "Number of items in cart"
+        ],
+        "a": 1,
+        "e": "Payment methods are labels with no inherent ranking, making them nominal."
+      },
+      {
+        "id": "d2-q3",
+        "q": "Which variable is ordinal categorical?",
+        "o": [
+          "City name",
+          "Customer ID",
+          "Delivery speed tier: Standard, Express, Same-Day",
+          "Product SKU code"
+        ],
+        "a": 2,
+        "e": "Delivery tiers have a clear order from slowest to fastest."
+      },
+      {
+        "id": "d2-q4",
+        "q": "The number of returned items in an order (0, 1, 2, 3) is which type of numerical data?",
+        "o": [
+          "Continuous",
+          "Discrete",
+          "Nominal",
+          "Boolean"
+        ],
+        "a": 1,
+        "e": "Counts of whole items are discrete numerical values."
+      },
+      {
+        "id": "d2-q5",
+        "q": "Delivery duration measured as 34.75 minutes is an example of:",
+        "o": [
+          "Continuous numerical data",
+          "Discrete numerical data",
+          "Nominal categorical data",
+          "Boolean data"
+        ],
+        "a": 0,
+        "e": "Time is a continuous measurement that can take fractional values."
+      },
+      {
+        "id": "d2-q6",
+        "q": "What happens in Excel or Sheets if the Price column contains the word 'free' in two rows?",
+        "o": [
+          "Excel turns 'free' into 100",
+          "The column mixes text with numbers, causing math functions or sorting to misbehave",
+          "All formulas delete themselves",
+          "The sheet becomes a database automatically"
+        ],
+        "a": 1,
+        "e": "Mixing text into a numeric column breaks type consistency and causes functions like SUM or numeric sorting to behave unexpectedly."
+      },
+      {
+        "id": "d2-q7",
+        "q": "Which cell range notation covers column B from row 2 through row 50?",
+        "o": [
+          "B2-B50",
+          "B2:B50",
+          "2B:50B",
+          "B(2,50)"
+        ],
+        "a": 1,
+        "e": "Spreadsheets use a colon (:) to define a contiguous range like B2:B50."
+      },
+      {
+        "id": "d2-q8",
+        "q": "Why should you avoid merged cells inside a raw data table?",
+        "o": [
+          "Merged cells make files 10x larger",
+          "They break sorting, auto-filters, and column-based formulas",
+          "They change numbers into dates",
+          "They erase headers"
+        ],
+        "a": 1,
+        "e": "Spreadsheet tools expect one cell per row-column intersection for sorting and filtering."
+      },
+      {
+        "id": "d2-q9",
+        "q": "A postal PIN code like '500081' should usually be stored as:",
+        "o": [
+          "Text, because you never do arithmetic on it and leading zeros matter",
+          "Continuous float",
+          "Boolean",
+          "Date"
+        ],
+        "a": 0,
+        "e": "Identifiers and postal codes are labels; storing them as text preserves leading zeros."
+      },
+      {
+        "id": "d2-q10",
+        "q": "Which value is a Boolean data type?",
+        "o": [
+          "'Pending'",
+          "TRUE",
+          "42",
+          "2026-05-01"
+        ],
+        "a": 1,
+        "e": "Booleans store binary logical states: TRUE or FALSE."
+      },
+      {
+        "id": "d2-q11",
+        "q": "Why is storing a date as text ('May 4th, 2026') problematic for analysis?",
+        "o": [
+          "You cannot subtract dates or sort chronologically by calendar order",
+          "Text cannot be read by humans",
+          "Text takes up zero memory",
+          "Dates cannot have years"
+        ],
+        "a": 0,
+        "e": "Text dates sort alphabetically ('April' before 'January') and cannot be used in date math."
+      },
+      {
+        "id": "d2-q12",
+        "q": "Which of these is unstructured data?",
+        "o": [
+          "A customer's free-text product review paragraph",
+          "An SQL orders table",
+          "A CSV of daily temperatures",
+          "A neatly formatted attendance sheet"
+        ],
+        "a": 0,
+        "e": "Free-text reviews lack a predefined row-and-column schema."
+      },
+      {
+        "id": "d2-q13",
+        "q": "Why do analysts freeze the top header row in a long spreadsheet?",
+        "o": [
+          "To lock formulas from editing",
+          "To keep column names visible while scrolling down hundreds of rows",
+          "To delete blank rows automatically",
+          "To convert text to numbers"
+        ],
+        "a": 1,
+        "e": "Freezing row 1 keeps column headers pinned in view during scrolling."
+      },
+      {
+        "id": "d2-q14",
+        "q": "In a tidy expense table, someone puts 'Food - Rs 250' in a single cell. What tidy-data rule does this violate?",
+        "o": [
+          "One column per variable",
+          "Freeze header row",
+          "Use bold fonts",
+          "Keep file under 10 rows"
+        ],
+        "a": 0,
+        "e": "Category ('Food') and Amount (250) are two separate variables and belong in separate columns."
+      },
+      {
+        "id": "d2-q15",
+        "q": "Why is leaving completely blank rows inside a table risky?",
+        "o": [
+          "Blank rows stop shortcuts like Ctrl+A or AutoFilter from selecting the full table",
+          "Blank rows double the sum",
+          "Blank rows delete column A",
+          "Blank rows convert currency to text"
+        ],
+        "a": 0,
+        "e": "Spreadsheets treat a blank row as the boundary of a contiguous data block."
+      },
+      {
+        "id": "d2-q16",
+        "q": "If cell A2 shows '450' aligned to the left while A3 shows 450 aligned to the right, what is a likely issue with A2?",
+        "o": [
+          "A2 is stored as text",
+          "A2 is a negative number",
+          "A2 is a date",
+          "A2 is too large to sum"
+        ],
+        "a": 0,
+        "e": "By default, spreadsheets left-align text and right-align real numbers."
+      },
+      {
+        "id": "d2-q17",
+        "q": "Which date format is unambiguous worldwide and sorts correctly even as text?",
+        "o": [
+          "04/05/2026",
+          "05/04/2026",
+          "2026-05-04 (YYYY-MM-DD)",
+          "4-5-26"
+        ],
+        "a": 2,
+        "e": "ISO 8601 format (YYYY-MM-DD) avoids day/month confusion and sorts chronologically."
+      },
+      {
+        "id": "d2-q18",
+        "q": "Putting summary 'Total' rows right inside the middle of your raw transaction rows violates:",
+        "o": [
+          "The tidy-data principle of keeping raw observations separate from summary aggregates",
+          "The rule against using integers",
+          "Boolean formatting",
+          "Data validation"
+        ],
+        "a": 0,
+        "e": "Mixing totals into raw rows causes double-counting when you run SUM or Pivot Tables."
+      },
+      {
+        "id": "d2-q19",
+        "q": "How do spreadsheets store real calendar dates behind the scenes?",
+        "o": [
+          "As images",
+          "As sequential serial numbers so day differences can be calculated",
+          "As HTML tags",
+          "As Boolean arrays"
+        ],
+        "a": 1,
+        "e": "Dates are stored as serial numbers, allowing subtraction like EndDate - StartDate."
+      },
+      {
+        "id": "d2-q20",
+        "q": "You want to classify Star Ratings (1 to 5 stars) where differences between stars aren't guaranteed equal, just ordered from worst to best. This is treated as:",
+        "o": [
+          "Ordinal data",
+          "Nominal data",
+          "Unstructured audio",
+          "Boolean"
+        ],
+        "a": 0,
+        "e": "Ordered categories or rating ranks are ordinal."
+      }
+    ]
+  },
+  {
+    "day": 3,
+    "questions": [
+      {
+        "id": "d3-q1",
+        "q": "Every spreadsheet formula must begin with which character?",
+        "o": [
+          "$",
+          "=",
+          "#",
+          "@"
+        ],
+        "a": 1,
+        "e": "Starting a cell with = tells the spreadsheet to evaluate an expression rather than store plain text."
+      },
+      {
+        "id": "d3-q2",
+        "q": "If cell C2 contains =B2*$F$1 and you copy it down to C3, what does the formula in C3 become?",
+        "o": [
+          "=B3*$F$2",
+          "=B3*$F$1",
+          "=B2*$F$1",
+          "=C3*$F$1"
+        ],
+        "a": 1,
+        "e": "B2 is relative so it moves to B3, while $F$1 is absolute so both column F and row 1 stay locked."
+      },
+      {
+        "id": "d3-q3",
+        "q": "What is the key difference between COUNT(A1:A10) and COUNTA(A1:A10)?",
+        "o": [
+          "COUNT includes blanks; COUNTA skips blanks",
+          "COUNT counts numeric cells only; COUNTA counts all non-empty cells including text",
+          "COUNTA sums the values",
+          "There is no difference"
+        ],
+        "a": 1,
+        "e": "COUNT ignores text strings, whereas COUNTA counts numbers, text, and errors—anything non-blank."
+      },
+      {
+        "id": "d3-q4",
+        "q": "What does =IF(B2>=5000, \"High\", \"Standard\") return when B2 is 5000?",
+        "o": [
+          "Standard",
+          "High",
+          "TRUE",
+          "5000"
+        ],
+        "a": 1,
+        "e": "Because >= means greater than or equal to, 5000 satisfies the condition and returns \"High\"."
+      },
+      {
+        "id": "d3-q5",
+        "q": "Which formula correctly totals revenue in D2:D500 only for rows where region in B2:B500 equals \"North\"?",
+        "o": [
+          "=SUM(B2:B500, \"North\")",
+          "=SUMIF(B2:B500, \"North\", D2:D500)",
+          "=COUNTIF(B2:B500, \"North\", D2:D500)",
+          "=IF(B2=\"North\", D2:D500)"
+        ],
+        "a": 1,
+        "e": "SUMIF takes (criteria_range, criteria, sum_range)."
+      },
+      {
+        "id": "d3-q6",
+        "q": "In =COUNTIF(E2:E100, \"Returned\"), what does the formula return?",
+        "o": [
+          "The total rupee value of returns",
+          "The count of cells in E2:E100 that equal \"Returned\"",
+          "TRUE or FALSE",
+          "The first returned row number"
+        ],
+        "a": 1,
+        "e": "COUNTIF counts how many cells in the range match the specified criteria."
+      },
+      {
+        "id": "d3-q7",
+        "q": "What does =10 + 5 * 2 evaluate to in Excel or Google Sheets?",
+        "o": [
+          "30",
+          "20",
+          "17",
+          "25"
+        ],
+        "a": 1,
+        "e": "Multiplication happens before addition (5*2 = 10, then 10+10 = 20)."
+      },
+      {
+        "id": "d3-q8",
+        "q": "Which reference locks ONLY column A while allowing the row number to change when copied down?",
+        "o": [
+          "$A$1",
+          "A$1",
+          "$A1",
+          "A1$"
+        ],
+        "a": 2,
+        "e": "Placing $ before A locks column A while keeping row 1 relative."
+      },
+      {
+        "id": "d3-q9",
+        "q": "What does =AND(10>5, 3>8) return?",
+        "o": [
+          "TRUE",
+          "FALSE",
+          "10",
+          "#VALUE!"
+        ],
+        "a": 1,
+        "e": "AND requires every condition to be true; since 3>8 is false, it returns FALSE."
+      },
+      {
+        "id": "d3-q10",
+        "q": "What does =OR(10>5, 3>8) return?",
+        "o": [
+          "TRUE",
+          "FALSE",
+          "8",
+          "0"
+        ],
+        "a": 0,
+        "e": "OR returns TRUE if at least one condition is true."
+      },
+      {
+        "id": "d3-q11",
+        "q": "A column has values [10, 20, 30] and one blank cell. What does AVERAGE(A1:A4) return?",
+        "o": [
+          "15 (divides by 4)",
+          "20 (ignores the blank cell and divides by 3)",
+          "60",
+          "#DIV/0!"
+        ],
+        "a": 1,
+        "e": "AVERAGE ignores empty cells and divides 60 by 3 = 20."
+      },
+      {
+        "id": "d3-q12",
+        "q": "Why should you prefer =SUM(B2:B10) over typing the hand-calculated total 45200?",
+        "o": [
+          "Formulas recalculate automatically if any value in B2:B10 is corrected",
+          "Typed numbers cannot be formatted as currency",
+          "SUM deletes duplicates",
+          "SUM is faster to type than 5 digits"
+        ],
+        "a": 0,
+        "e": "Hard-coded totals go stale when underlying numbers change, causing silent errors."
+      },
+      {
+        "id": "d3-q13",
+        "q": "Which function finds the highest single order value in column D?",
+        "o": [
+          "=TOP(D2:D500)",
+          "=HIGH(D2:D500)",
+          "=MAX(D2:D500)",
+          "=UPPER(D2:D500)"
+        ],
+        "a": 2,
+        "e": "MAX returns the largest numeric value in a range."
+      },
+      {
+        "id": "d3-q14",
+        "q": "Which formula counts orders in B2:B500 strictly greater than 5000?",
+        "o": [
+          "=COUNTIF(B2:B500, >5000)",
+          "=COUNTIF(B2:B500, \">5000\")",
+          "=COUNT(B2:B500, \">5000\")",
+          "=SUMIF(B2:B500, \">5000\")"
+        ],
+        "a": 1,
+        "e": "Comparison criteria in COUNTIF must be wrapped in double quotes like \">5000\"."
+      },
+      {
+        "id": "d3-q15",
+        "q": "When B2 is \"East\" and C2 is 2000, what does =IF(AND(B2=\"East\", C2>1500), \"Bonus\", \"None\") return?",
+        "o": [
+          "Bonus",
+          "None",
+          "TRUE",
+          "East"
+        ],
+        "a": 0,
+        "e": "Both conditions are true, so IF returns \"Bonus\"."
+      },
+      {
+        "id": "d3-q16",
+        "q": "You want to compute (Revenue - Cost) divided by Revenue in one formula. Which syntax is correct?",
+        "o": [
+          "=B2-C2/B2",
+          "=(B2-C2)/B2",
+          "=B2-(C2/B2)",
+          "=DIV(B2-C2, B2)"
+        ],
+        "a": 1,
+        "e": "Parentheses ensure subtraction runs before division."
+      },
+      {
+        "id": "d3-q17",
+        "q": "If a range A1:A5 contains [\"Apple\", \"Banana\", 10, 20, \"\"], what does =COUNT(A1:A5) return?",
+        "o": [
+          "5",
+          "4",
+          "2",
+          "3"
+        ],
+        "a": 2,
+        "e": "Only 10 and 20 are numbers, so COUNT returns 2."
+      },
+      {
+        "id": "d3-q18",
+        "q": "With the same range A1:A5 containing [\"Apple\", \"Banana\", 10, 20, \"\"], what does =COUNTA(A1:A5) return?",
+        "o": [
+          "5",
+          "4",
+          "2",
+          "0"
+        ],
+        "a": 1,
+        "e": "COUNTA counts all 4 non-empty cells (\"Apple\", \"Banana\", 10, 20)."
+      },
+      {
+        "id": "d3-q19",
+        "q": "Which shortcut toggles $ signs on a cell reference in Excel and Google Sheets?",
+        "o": [
+          "Ctrl+Z",
+          "F4",
+          "Alt+F1",
+          "Ctrl+Shift+S"
+        ],
+        "a": 1,
+        "e": "Pressing F4 cycles through $A$1, A$1, $A1, and A1."
+      },
+      {
+        "id": "d3-q20",
+        "q": "If SUM(B2:B10) returns 0 even though B2:B10 look like numbers, what is the most likely cause?",
+        "o": [
+          "The numbers are stored as text strings",
+          "B2:B10 are negative",
+          "The font color is white",
+          "SUM only works on rows 1 to 5"
+        ],
+        "a": 0,
+        "e": "SUM ignores text values even if they look like digits."
+      }
+    ]
+  },
+  {
+    "day": 4,
+    "questions": [
+      {
+        "id": "d4-q1",
+        "q": "What is the main difference between sorting and filtering?",
+        "o": [
+          "Sorting deletes rows; filtering keeps them",
+          "Sorting reorders rows; filtering hides rows that do not match criteria",
+          "Filtering changes formulas; sorting locks cells",
+          "They do the exact same thing"
+        ],
+        "a": 1,
+        "e": "Sorting arranges all rows in order, whereas filtering hides rows outside your criteria."
+      },
+      {
+        "id": "d4-q2",
+        "q": "If you sort ONLY the Revenue column without expanding to include Customer Name, what happens?",
+        "o": [
+          "Nothing changes",
+          "Revenue numbers detach from their customers and corrupt the table",
+          "Excel locks the sheet",
+          "Missing values disappear"
+        ],
+        "a": 1,
+        "e": "Sorting a single column scrambles row alignment across columns."
+      },
+      {
+        "id": "d4-q3",
+        "q": "To view sales sorted alphabetically by Region, and within each Region from highest to lowest Sales, you need a:",
+        "o": [
+          "Custom filter",
+          "Multi-level sort",
+          "Data validation rule",
+          "Pie chart"
+        ],
+        "a": 1,
+        "e": "A multi-level sort applies primary (Region) then secondary (Sales descending) ordering."
+      },
+      {
+        "id": "d4-q4",
+        "q": "Which shortcut turns a plain range into a formal Excel Table?",
+        "o": [
+          "Ctrl+C",
+          "Ctrl+T",
+          "Ctrl+H",
+          "Alt+F4"
+        ],
+        "a": 1,
+        "e": "Ctrl+T creates an Excel Table with built-in filters and auto-expanding formulas."
+      },
+      {
+        "id": "d4-q5",
+        "q": "Which conditional formatting feature draws miniature horizontal bars inside each numeric cell?",
+        "o": [
+          "Data Bars",
+          "Icon Sets",
+          "Data Validation",
+          "Freeze Panes"
+        ],
+        "a": 0,
+        "e": "Data Bars render inline horizontal bars proportional to each cell's value."
+      },
+      {
+        "id": "d4-q6",
+        "q": "You want a table column of 200 scores to look like a red-yellow-green heat map. Which rule fits best?",
+        "o": [
+          "Colour Scale",
+          "Text Contains",
+          "Data Validation",
+          "Wrap Text"
+        ],
+        "a": 0,
+        "e": "Colour Scales shade cells along a gradient from low to high."
+      },
+      {
+        "id": "d4-q7",
+        "q": "Which conditional formatting rule highlights the 10 highest salespeople automatically even if numbers change?",
+        "o": [
+          "Highlight Cells > 10",
+          "Top/Bottom Rules -> Top 10 Items",
+          "Duplicate Values",
+          "Number Format"
+        ],
+        "a": 1,
+        "e": "The Top 10 Items rule dynamically highlights the highest N values in a range."
+      },
+      {
+        "id": "d4-q8",
+        "q": "What is the primary purpose of Data Validation drop-downs?",
+        "o": [
+          "To calculate sums faster",
+          "To restrict entries to an approved list and prevent typos",
+          "To sort rows by color",
+          "To export PDFs"
+        ],
+        "a": 1,
+        "e": "Data Validation enforces allowed values at data entry time."
+      },
+      {
+        "id": "d4-q9",
+        "q": "When a filter hides 400 out of 500 rows, what happens to the data in those hidden rows?",
+        "o": [
+          "It is permanently deleted",
+          "It remains intact in the sheet and reappears when the filter is cleared",
+          "It moves to Sheet2",
+          "It turns into text"
+        ],
+        "a": 1,
+        "e": "Filtering only hides non-matching rows temporarily."
+      },
+      {
+        "id": "d4-q10",
+        "q": "Why does an Excel Table formula auto-fill down when you add a new row at the bottom?",
+        "o": [
+          "Tables track calculated columns dynamically",
+          "Tables disable absolute references",
+          "Tables sort automatically",
+          "Tables store formulas as text"
+        ],
+        "a": 0,
+        "e": "Structured Excel Tables propagate calculated column formulas to new rows automatically."
+      },
+      {
+        "id": "d4-q11",
+        "q": "When using =SUM(D2:D500) below a filtered table, it still sums hidden rows. Which function sums ONLY visible filtered rows?",
+        "o": [
+          "SUMIF",
+          "SUBTOTAL (e.g. function 9 or 109)",
+          "COUNTA",
+          "MAX"
+        ],
+        "a": 1,
+        "e": "SUBTOTAL ignores rows hidden by a filter, whereas plain SUM includes everything."
+      },
+      {
+        "id": "d4-q12",
+        "q": "A manager wants to see only Q4 orders above Rs 10,000. Which feature should you apply?",
+        "o": [
+          "Filter Quarter = Q4 and Number Filter Revenue > 10000",
+          "Sort descending by Quarter",
+          "Merge Q4 cells",
+          "Conditional formatting icon set"
+        ],
+        "a": 0,
+        "e": "Combining column filters shows only rows matching both conditions."
+      },
+      {
+        "id": "d4-q13",
+        "q": "Which conditional formatting option quickly spots accidentally repeated Order IDs?",
+        "o": [
+          "Data Bars",
+          "Duplicate Values",
+          "Top 10%",
+          "Colour Scale"
+        ],
+        "a": 1,
+        "e": "The Duplicate Values rule highlights any value appearing more than once."
+      },
+      {
+        "id": "d4-q14",
+        "q": "Does conditional formatting change the underlying value stored in a cell?",
+        "o": [
+          "Yes, it rounds numbers",
+          "No, it only changes visual appearance",
+          "Yes, it converts numbers to strings",
+          "Only for negative values"
+        ],
+        "a": 1,
+        "e": "Conditional formatting is purely visual; underlying cell values stay untouched."
+      },
+      {
+        "id": "d4-q15",
+        "q": "In a data validation rule allowing whole numbers between 1 and 90, what happens if someone types 95?",
+        "o": [
+          "It rounds to 90 silently",
+          "The spreadsheet blocks or warns against the invalid entry",
+          "It converts 95 to text",
+          "It deletes the row"
+        ],
+        "a": 1,
+        "e": "Data Validation triggers an error alert (or warning) when input violates the rule."
+      },
+      {
+        "id": "d4-q16",
+        "q": "Why should headers always be styled differently (bold or colored) before clicking AutoFilter?",
+        "o": [
+          "So Excel recognizes row 1 as headers rather than sorting the header row down into the data",
+          "So formulas run faster",
+          "To save disk space",
+          "To allow merged cells"
+        ],
+        "a": 0,
+        "e": "Distinct header formatting helps spreadsheet tools detect row 1 as column titles."
+      },
+      {
+        "id": "d4-q17",
+        "q": "You want green/yellow/red traffic lights next to KPI percentages. Which rule creates those symbols?",
+        "o": [
+          "Icon Sets",
+          "Data Validation",
+          "Multi-level sort",
+          "Filter by text"
+        ],
+        "a": 0,
+        "e": "Icon Sets place directional arrows, flags, or traffic lights beside cell values."
+      },
+      {
+        "id": "d4-q18",
+        "q": "If a colleague accidentally types 'Hydrabad' instead of 'Hyderabad', which tool prevents this problem before it happens?",
+        "o": [
+          "Data Validation drop-down list",
+          "Sorting A-Z",
+          "Data Bars",
+          "Freezing row 1"
+        ],
+        "a": 0,
+        "e": "A drop-down list restricts entry to spelled-out valid city names."
+      },
+      {
+        "id": "d4-q19",
+        "q": "You need to compare 50 stores on Revenue AND Profit Margin side-by-side in one sheet. Which pair works cleanly?",
+        "o": [
+          "Sort by Revenue descending + Data Bars on Revenue and Profit Margin",
+          "3D pie chart inside every cell",
+          "Merge every 5 rows",
+          "Delete the bottom 40 stores"
+        ],
+        "a": 0,
+        "e": "Sorting orders the stores clearly while Data Bars let readers compare magnitudes at a glance."
+      },
+      {
+        "id": "d4-q20",
+        "q": "What visual clue shows that a column currently has an active filter applied?",
+        "o": [
+          "A small funnel icon on the column header drop-down",
+          "All cells turn yellow",
+          "The column letter disappears",
+          "Row 1 unfreezes"
+        ],
+        "a": 0,
+        "e": "A funnel symbol on the header arrow indicates rows are actively filtered on that column."
+      }
+    ]
+  },
+  {
+    "day": 5,
+    "questions": [
+      {
+        "id": "d5-q1",
+        "q": "Which chart is best for showing monthly website revenue over the past 24 months?",
+        "o": [
+          "Pie chart",
+          "Line chart",
+          "Scatter plot",
+          "Histogram"
+        ],
+        "a": 1,
+        "e": "Line charts clearly communicate trends and turning points across continuous time."
+      },
+      {
+        "id": "d5-q2",
+        "q": "You want to compare total sales across 8 different cities. Which chart is clearest?",
+        "o": [
+          "3D pie chart",
+          "Sorted bar chart",
+          "Line chart",
+          "Histogram"
+        ],
+        "a": 1,
+        "e": "Sorted bar charts make comparing values across multiple categories effortless."
+      },
+      {
+        "id": "d5-q3",
+        "q": "Which chart checks whether higher delivery distance relates to lower customer rating?",
+        "o": [
+          "Scatter plot",
+          "Pie chart",
+          "Stacked bar chart",
+          "Doughnut chart"
+        ],
+        "a": 0,
+        "e": "Scatter plots show relationships and correlations between two numerical variables."
+      },
+      {
+        "id": "d5-q4",
+        "q": "You want to see how 1,000 customer ages are distributed across 10-year intervals. Which chart should you build?",
+        "o": [
+          "Pie chart",
+          "Histogram",
+          "Line chart",
+          "Scatter plot"
+        ],
+        "a": 1,
+        "e": "Histograms bin a single numeric variable to display its frequency distribution."
+      },
+      {
+        "id": "d5-q5",
+        "q": "Why is a bar chart's y-axis starting at 90 instead of 0 considered misleading?",
+        "o": [
+          "It hides the title",
+          "Bar length encodes magnitude, so cutting off the bottom exaggerates small differences",
+          "It turns bars into lines",
+          "Excel forbids axes starting at 0"
+        ],
+        "a": 1,
+        "e": "Readers compare bar lengths visually; a non-zero baseline makes tiny differences look huge."
+      },
+      {
+        "id": "d5-q6",
+        "q": "When is a pie chart acceptable to use?",
+        "o": [
+          "When showing 12 overlapping categories",
+          "When showing 2 or 3 parts of a single 100% whole",
+          "When comparing 50 cities",
+          "When showing trends over 10 years"
+        ],
+        "a": 1,
+        "e": "Pie charts work only for a tiny number of mutually exclusive parts summing to 100%."
+      },
+      {
+        "id": "d5-q7",
+        "q": "What visually distinguishes a histogram from a standard category bar chart?",
+        "o": [
+          "Histograms use 3D shading",
+          "Histogram bars represent continuous numeric bins and touch without gaps",
+          "Histograms cannot have axis titles",
+          "Bar charts must always be horizontal"
+        ],
+        "a": 1,
+        "e": "Adjacent touching bars reflect continuous numerical bins in a histogram."
+      },
+      {
+        "id": "d5-q8",
+        "q": "Why should you avoid 3D effects on charts?",
+        "o": [
+          "3D perspective tilts angles and makes foreground slices or bars appear larger than they really are",
+          "3D charts cannot use colors",
+          "3D charts erase numbers",
+          "3D charts only work in Python"
+        ],
+        "a": 0,
+        "e": "3D perspective distorts visual comparison without adding any information."
+      },
+      {
+        "id": "d5-q9",
+        "q": "Which element is an example of 'chart junk' that should usually be removed?",
+        "o": [
+          "Clear axis units",
+          "Heavy dark gridlines, redundant legends, and decorative 3D shadows",
+          "A concise takeaway title",
+          "Direct data labels on key bars"
+        ],
+        "a": 1,
+        "e": "Chart junk adds visual noise that slows comprehension without adding data."
+      },
+      {
+        "id": "d5-q10",
+        "q": "Why is a horizontal bar chart often better than a vertical column chart when category names are long?",
+        "o": [
+          "Long labels remain horizontal and easy to read without tilting your head",
+          "Horizontal bars hold more decimals",
+          "Vertical charts cannot be sorted",
+          "Horizontal bars never need a zero baseline"
+        ],
+        "a": 0,
+        "e": "Horizontal bar charts give long category labels plenty of readable space."
+      },
+      {
+        "id": "d5-q11",
+        "q": "Which chart title communicates an insight best for an executive slide?",
+        "o": [
+          "Chart 1",
+          "Sales vs Month",
+          "Q4 Revenue Grew 18% Driven by Repeat Grocery Orders",
+          "Data Table Output"
+        ],
+        "a": 2,
+        "e": "An insight title states the key takeaway directly."
+      },
+      {
+        "id": "d5-q12",
+        "q": "Why should you avoid using a line chart for unordered categories like [Apples, Cars, Shoes, Books]?",
+        "o": [
+          "Connecting unordered categories with a line wrongly implies a continuous sequence or trend between them",
+          "Line charts cannot show 4 items",
+          "Line charts only accept negative numbers",
+          "Colors disappear on line charts"
+        ],
+        "a": 0,
+        "e": "Lines imply continuity or progression; discrete categories belong in a bar chart."
+      },
+      {
+        "id": "d5-q13",
+        "q": "What does a stacked bar chart help show?",
+        "o": [
+          "Both total magnitude across categories and part-to-whole composition inside each bar",
+          "Correlation between two continuous variables",
+          "Exact distributions across 50 bins",
+          "Individual raw row IDs"
+        ],
+        "a": 0,
+        "e": "Stacked bars show category totals while breaking each bar into sub-components."
+      },
+      {
+        "id": "d5-q14",
+        "q": "On a scatter plot, which variable normally goes on the horizontal x-axis?",
+        "o": [
+          "The explanatory / independent variable (like Ad Spend)",
+          "The category name",
+          "The legend",
+          "Always time in alphabetical order"
+        ],
+        "a": 0,
+        "e": "By convention, the independent or input variable sits on the x-axis and the outcome on the y-axis."
+      },
+      {
+        "id": "d5-q15",
+        "q": "Unlike bar charts, does a line chart ALWAYS have to start its y-axis at zero?",
+        "o": [
+          "Yes, always",
+          "Not always—if small fluctuations around a narrow range matter, a non-zero axis is allowed when clearly labeled, though 0 is still safest",
+          "Line charts have no y-axis",
+          "Only for negative numbers"
+        ],
+        "a": 1,
+        "e": "Because line charts encode position/slope rather than bar area, narrowing the range can be valid when labeled transparently."
+      },
+      {
+        "id": "d5-q16",
+        "q": "If your category labels on a bar chart are sorted alphabetically instead of by value, what suffers?",
+        "o": [
+          "Readers struggle to spot the top and bottom performers quickly",
+          "The underlying sum changes",
+          "The axis resets to 100",
+          "The file becomes corrupted"
+        ],
+        "a": 0,
+        "e": "Sorting bars by value (unless categories have a natural order like months) reveals rankings instantly."
+      },
+      {
+        "id": "d5-q17",
+        "q": "What happens if a chart uses 8 bright rainbow colors for bars that all represent the same single metric (Revenue)?",
+        "o": [
+          "It distracts the reader because color should encode meaning (like highlighting one target city), not decoration",
+          "It improves accuracy",
+          "It doubles chart speed",
+          "It converts bars to a histogram"
+        ],
+        "a": 0,
+        "e": "Use one calm base color and reserve bright accent colors to spotlight key takeaways."
+      },
+      {
+        "id": "d5-q18",
+        "q": "You want to compare sales trends across 3 regions over 12 months. Which chart works cleanly?",
+        "o": [
+          "Multi-line chart with 3 distinct lines",
+          "Three separate 12-slice pie charts",
+          "A single histogram",
+          "A 36-slice doughnut chart"
+        ],
+        "a": 0,
+        "e": "A multi-line chart with 2–4 lines lets readers compare trends across months directly."
+      },
+      {
+        "id": "d5-q19",
+        "q": "Before publishing a chart, what must every axis displaying money or time include?",
+        "o": [
+          "Clear units (e.g., 'Revenue (Rs thousands)' or 'Month')",
+          "At least 10 decimal places",
+          "A 3D shadow",
+          "A background photo"
+        ],
+        "a": 0,
+        "e": "Missing units leave audiences guessing whether numbers are rupees, dollars, percentages, or counts."
+      },
+      {
+        "id": "d5-q20",
+        "q": "Which rule summarizes the core goal of visual storytelling in Day 5?",
+        "o": [
+          "Pack as many numbers into one chart as possible",
+          "Every chart should answer one clear question with minimal clutter",
+          "Always prefer pie charts over bars",
+          "Never add labels"
+        ],
+        "a": 1,
+        "e": "Clarity and honesty beat decoration every time."
+      }
+    ]
+  },
+  {
+    "day": 6,
+    "questions": [
+      {
+        "id": "d6-q1",
+        "q": "Which order correctly describes the 6-step data analysis cycle?",
+        "o": [
+          "Ask, Collect, Clean, Analyse, Visualise, Decide",
+          "Collect, Ask, Clean, Visualise, Analyse, Decide",
+          "Ask, Clean, Collect, Analyse, Decide, Visualise",
+          "Analyse, Collect, Clean, Ask, Visualise, Decide"
+        ],
+        "a": 0,
+        "e": "Ask comes first, followed by Collect, Clean, Analyse, Visualise, and Decide."
+      },
+      {
+        "id": "d6-q2",
+        "q": "'Which cities are likely to grow fastest next quarter?' is an example of:",
+        "o": [
+          "Descriptive analysis",
+          "Predictive analysis",
+          "Data validation",
+          "Nominal sorting"
+        ],
+        "a": 1,
+        "e": "Forecasting future growth is predictive analysis."
+      },
+      {
+        "id": "d6-q3",
+        "q": "In tidy data, what belongs in row 1 of a raw dataset tab?",
+        "o": [
+          "A merged report banner title",
+          "Descriptive column headers, one per variable",
+          "Summary totals",
+          "Blank spacing rows"
+        ],
+        "a": 1,
+        "e": "Row 1 should hold clean, single-cell variable headers."
+      },
+      {
+        "id": "d6-q4",
+        "q": "Customer loyalty tier (Bronze, Silver, Gold) is which type of variable?",
+        "o": [
+          "Nominal categorical",
+          "Ordinal categorical",
+          "Continuous numerical",
+          "Boolean"
+        ],
+        "a": 1,
+        "e": "Tiers have a clear ranked order, making them ordinal."
+      },
+      {
+        "id": "d6-q5",
+        "q": "Order weight measured as 2.35 kg is:",
+        "o": [
+          "Discrete numerical",
+          "Continuous numerical",
+          "Ordinal categorical",
+          "Boolean"
+        ],
+        "a": 1,
+        "e": "Weight can take decimal values on a continuous scale."
+      },
+      {
+        "id": "d6-q6",
+        "q": "If cell D2 is =C2*$H$1 and you copy it to D5, what formula appears in D5?",
+        "o": [
+          "=C5*$H$4",
+          "=C5*$H$1",
+          "=C2*$H$1",
+          "=F5*$H$1"
+        ],
+        "a": 1,
+        "e": "Relative C2 shifts to C5 while absolute $H$1 stays locked."
+      },
+      {
+        "id": "d6-q7",
+        "q": "Which function counts cells containing either text OR numbers (all non-empty cells)?",
+        "o": [
+          "COUNT",
+          "COUNTA",
+          "SUMIF",
+          "MIN"
+        ],
+        "a": 1,
+        "e": "COUNTA counts every non-blank cell."
+      },
+      {
+        "id": "d6-q8",
+        "q": "What does =IF(B2>1000, \"Free Ship\", \"Fee\") return when B2 is 1000?",
+        "o": [
+          "Free Ship",
+          "Fee",
+          "TRUE",
+          "1000"
+        ],
+        "a": 1,
+        "e": "1000 is not strictly greater than 1000, so it returns \"Fee\"."
+      },
+      {
+        "id": "d6-q9",
+        "q": "Which formula adds values in C2:C100 only where A2:A100 is \"Grocery\"?",
+        "o": [
+          "=SUMIF(A2:A100, \"Grocery\", C2:C100)",
+          "=COUNTIF(A2:A100, \"Grocery\", C2:C100)",
+          "=SUM(C2:C100, \"Grocery\")",
+          "=IF(A2=\"Grocery\", C2:C100)"
+        ],
+        "a": 0,
+        "e": "SUMIF sums C2:C100 for rows matching \"Grocery\" in A2:A100."
+      },
+      {
+        "id": "d6-q10",
+        "q": "Why should you convert a plain data range into an Excel Table (Ctrl+T)?",
+        "o": [
+          "It adds automatic filters and expands formulas to new rows",
+          "It removes all text columns",
+          "It forces 3D pie charts",
+          "It disables sorting"
+        ],
+        "a": 0,
+        "e": "Excel Tables manage headers, filters, and dynamic formula expansion cleanly."
+      },
+      {
+        "id": "d6-q11",
+        "q": "What disaster happens when you sort a single column without selecting the full table?",
+        "o": [
+          "Values in that column detach from their matching rows",
+          "All numbers become dates",
+          "Formulas convert to text",
+          "Headers disappear"
+        ],
+        "a": 0,
+        "e": "Sorting one column alone corrupts row relationships across the sheet."
+      },
+      {
+        "id": "d6-q12",
+        "q": "To stop users from typing 'hyd' or 'Hyderabad ' with a trailing space, apply:",
+        "o": [
+          "Data Validation drop-down",
+          "Colour Scale",
+          "Histogram",
+          "SUMIF"
+        ],
+        "a": 0,
+        "e": "Data Validation enforces consistent approved entries."
+      },
+      {
+        "id": "d6-q13",
+        "q": "Which conditional formatting rule highlights cells visually by length without changing cell values?",
+        "o": [
+          "Data Bars",
+          "Data Validation",
+          "COUNTA",
+          "IS NULL"
+        ],
+        "a": 0,
+        "e": "Data Bars draw proportional bars inside cells."
+      },
+      {
+        "id": "d6-q14",
+        "q": "Which chart best displays daily active users over 60 consecutive days?",
+        "o": [
+          "Line chart",
+          "Pie chart",
+          "Scatter plot",
+          "Histogram"
+        ],
+        "a": 0,
+        "e": "Line charts highlight trends across continuous time."
+      },
+      {
+        "id": "d6-q15",
+        "q": "Which chart best displays the distribution of 500 delivery times grouped into 5-minute buckets?",
+        "o": [
+          "Histogram",
+          "Pie chart",
+          "Line chart",
+          "Doughnut chart"
+        ],
+        "a": 0,
+        "e": "Histograms show frequency across contiguous numeric intervals."
+      },
+      {
+        "id": "d6-q16",
+        "q": "Which chart shows whether discount percentage correlates with order quantity?",
+        "o": [
+          "Scatter plot",
+          "Pie chart",
+          "Stacked area",
+          "Single KPI card"
+        ],
+        "a": 0,
+        "e": "Scatter plots reveal relationships between two numerical variables."
+      },
+      {
+        "id": "d6-q17",
+        "q": "What is wrong with a column chart comparing Rs 51,000 vs Rs 53,000 whose y-axis begins at Rs 50,000?",
+        "o": [
+          "The truncated axis makes a small 4% difference look like a 300% jump",
+          "Column charts cannot show numbers over 10,000",
+          "The x-axis is missing",
+          "Bar charts must start at 50%"
+        ],
+        "a": 0,
+        "e": "Bar/column charts encode values by length from zero; truncating distorts proportions."
+      },
+      {
+        "id": "d6-q18",
+        "q": "Why does a 10-slice pie chart usually fail to communicate clearly?",
+        "o": [
+          "Human eyes struggle to compare many narrow slice angles",
+          "Excel limits pies to 2 slices",
+          "Pie charts cannot show percentages",
+          "Pie charts delete raw rows"
+        ],
+        "a": 0,
+        "e": "Sorted bar charts compare 5+ categories far more accurately than pie slices."
+      },
+      {
+        "id": "d6-q19",
+        "q": "Left-aligned '250' in a column of right-aligned numbers indicates:",
+        "o": [
+          "250 is stored as text and will be ignored by SUM",
+          "250 is a negative number",
+          "250 is a date",
+          "250 is an absolute reference"
+        ],
+        "a": 0,
+        "e": "Text values align left by default and are skipped by SUM."
+      },
+      {
+        "id": "d6-q20",
+        "q": "You discovered returns spiked in South Zone after switching courier partners, and recommend auditing that courier. This is:",
+        "o": [
+          "An insight leading to a decision",
+          "Unstructured data",
+          "Data validation",
+          "A raw cell reference"
+        ],
+        "a": 0,
+        "e": "Connecting a metric change to its cause and a recommended action is an analytical insight."
+      }
+    ]
+  },
+  {
+    "day": 7,
+    "questions": [
+      {
+        "id": "d7-q1",
+        "q": "Why should your raw expense rows live on a separate tab from your Dashboard charts and KPI cards?",
+        "o": [
+          "To prevent summary totals from mixing into raw data and to make adding new rows safe",
+          "Excel forbids charts on Sheet1",
+          "Raw rows cannot use dates",
+          "Tabs reduce file size to zero"
+        ],
+        "a": 0,
+        "e": "Separating raw data from summaries prevents double-counting and keeps dashboards clean."
+      },
+      {
+        "id": "d7-q2",
+        "q": "If 3-month Income is Rs 1,50,000 and Total Spend is Rs 1,05,000, what is the Savings Rate?",
+        "o": [
+          "20%",
+          "30%",
+          "45%",
+          "70%"
+        ],
+        "a": 1,
+        "e": "(150,000 - 105,000) / 150,000 = 45,000 / 150,000 = 30%."
+      },
+      {
+        "id": "d7-q3",
+        "q": "Which chart best displays how total monthly spending changed from Month 1 to Month 3?",
+        "o": [
+          "Line chart",
+          "Scatter plot",
+          "12-slice pie chart",
+          "Histogram"
+        ],
+        "a": 0,
+        "e": "Line charts clearly show changes across time periods."
+      },
+      {
+        "id": "d7-q4",
+        "q": "Which chart best compares spending across 7 expense categories from highest to lowest?",
+        "o": [
+          "Sorted horizontal bar chart",
+          "3D pie chart",
+          "Scatter plot",
+          "Line chart"
+        ],
+        "a": 0,
+        "e": "A sorted bar chart makes ranking 7 categories effortless."
+      },
+      {
+        "id": "d7-q5",
+        "q": "If you paste 90 expense rows and row 42 has '250 INR' typed as text, what happens to =SUM(C2:C91)?",
+        "o": [
+          "That row is skipped, understating your total spend by Rs 250",
+          "SUM automatically strips 'INR'",
+          "Excel deletes row 42",
+          "All rows turn red"
+        ],
+        "a": 0,
+        "e": "SUM ignores text cells, quietly undercounting your spending."
+      },
+      {
+        "id": "d7-q6",
+        "q": "Which formula sums ONLY 'Food' expenses in C2:C91 when Category is in B2:B91?",
+        "o": [
+          "=SUMIF(B2:B91, \"Food\", C2:C91)",
+          "=COUNTIF(B2:B91, \"Food\", C2:C91)",
+          "=SUM(B2:B91, \"Food\")",
+          "=IF(B2=\"Food\", C2:C91)"
+        ],
+        "a": 0,
+        "e": "SUMIF totals C2:C91 where B2:B91 matches \"Food\"."
+      },
+      {
+        "id": "d7-q7",
+        "q": "To compute each category's percentage share of Total Spend in F10 without breaking when copied down, you write:",
+        "o": [
+          "=C2/F10",
+          "=C2/$F$10",
+          "=$C$2/F10",
+          "=C2*F10"
+        ],
+        "a": 1,
+        "e": "Locking $F$10 keeps the denominator fixed on Total Spend as you drag down."
+      },
+      {
+        "id": "d7-q8",
+        "q": "What happens if you include a 'Grand Total' row inside your Raw_Data table and then build a Pivot or SUM over the full column?",
+        "o": [
+          "Every expense gets double-counted",
+          "The Grand Total disappears",
+          "Excel fixes it automatically",
+          "Numbers become percentages"
+        ],
+        "a": 0,
+        "e": "Summing raw rows plus a total row inside the same range doubles the result."
+      },
+      {
+        "id": "d7-q9",
+        "q": "Which Data Validation rule helps keep the Category column clean when logging daily expenses?",
+        "o": [
+          "A drop-down list of approved categories (Food, Rent, Transport, Utilities, Fun)",
+          "Restricting numbers to negative values",
+          "Allowing any free-text spelling",
+          "Merging empty rows"
+        ],
+        "a": 0,
+        "e": "Drop-downs prevent 'Food', 'food ', and 'Dining' from splitting into separate categories."
+      },
+      {
+        "id": "d7-q10",
+        "q": "If your top 5 biggest expenses need to stand out inside a 90-row table automatically, apply:",
+        "o": [
+          "Conditional Formatting -> Top/Bottom Rules -> Top 5 Items",
+          "Manual yellow paint on 5 cells",
+          "A 3D pie chart",
+          "Text wrap"
+        ],
+        "a": 0,
+        "e": "Dynamic Top-N conditional formatting updates automatically as new rows arrive."
+      },
+      {
+        "id": "d7-q11",
+        "q": "Why should a KPI card show Savings Rate (%) alongside Total Spend (Rs)?",
+        "o": [
+          "Percentage puts spending in context relative to income, whereas raw spend alone does not",
+          "Percentages need no formulas",
+          "Total Spend cannot be summed",
+          "Charts require two percentages"
+        ],
+        "a": 0,
+        "e": "Spending Rs 60,000 means very different things on an income of Rs 65,000 vs Rs 1,50,000."
+      },
+      {
+        "id": "d7-q12",
+        "q": "What makes a dashboard insight note genuinely useful rather than redundant?",
+        "o": [
+          "It highlights the 'why' and recommends one specific action, instead of just repeating chart labels",
+          "It copies all 90 rows into a paragraph",
+          "It uses complex jargon",
+          "It hides negative trends"
+        ],
+        "a": 0,
+        "e": "Good insight notes explain drivers and propose a clear next step."
+      },
+      {
+        "id": "d7-q13",
+        "q": "If dates in your expense log were entered as '14/01/2026' (text) in some rows and real dates in others, what breaks?",
+        "o": [
+          "Monthly grouping and chronological sorting",
+          "The font size",
+          "Payment mode labels",
+          "Data validation on Amount"
+        ],
+        "a": 0,
+        "e": "Mixed date formats prevent Excel from grouping all January transactions into Month 1."
+      },
+      {
+        "id": "d7-q14",
+        "q": "Which formula counts how many times you paid via 'UPI' in column D (D2:D91)?",
+        "o": [
+          "=COUNTIF(D2:D91, \"UPI\")",
+          "=SUMIF(D2:D91, \"UPI\")",
+          "=COUNTA(D2:D91)",
+          "=COUNT(D2:D91)"
+        ],
+        "a": 0,
+        "e": "COUNTIF counts occurrences matching \"UPI\"."
+      },
+      {
+        "id": "d7-q15",
+        "q": "When placing 3 charts on a Dashboard tab, what improves visual polish most?",
+        "o": [
+          "Consistent color palette, aligned edges, zero-based bar axes, and clear chart titles",
+          "Different bright neon backgrounds on every chart",
+          "Using 3D bevels on all bars",
+          "Leaving default titles like 'Series1'"
+        ],
+        "a": 0,
+        "e": "Clean alignment, consistent colors, and clear titles make dashboards readable at a glance."
+      },
+      {
+        "id": "d7-q16",
+        "q": "You want a formula that flags any single expense above Rs 3,000 as 'Review' and others as 'OK'. Which works?",
+        "o": [
+          "=IF(C2>3000, \"Review\", \"OK\")",
+          "=SUMIF(C2, \">3000\", \"Review\")",
+          "=COUNTIF(C2, \"Review\")",
+          "=AND(C2>3000, \"OK\")"
+        ],
+        "a": 0,
+        "e": "IF tests C2>3000 row by row and outputs the corresponding label."
+      },
+      {
+        "id": "d7-q17",
+        "q": "If Month 1 spend was Rs 28,000 and Month 2 spend was Rs 35,000, what was the percentage increase?",
+        "o": [
+          "20%",
+          "25%",
+          "7%",
+          "80%"
+        ],
+        "a": 1,
+        "e": "(35,000 - 28,000) / 28,000 = 7,000 / 28,000 = 25%."
+      },
+      {
+        "id": "d7-q18",
+        "q": "Which step should come FIRST when receiving 90+ raw expense rows from a bank CSV export?",
+        "o": [
+          "Inspect and clean data types (dates, numbers, categories) before building summaries",
+          "Immediately build 3 charts",
+          "Add 3D styling",
+          "Write the final insight note first"
+        ],
+        "a": 0,
+        "e": "Clean types ensure every downstream summary and chart is accurate."
+      },
+      {
+        "id": "d7-q19",
+        "q": "If you notice 'Food' and 'Food ' (with an extra space) appear as two separate rows in your category summary, what caused it?",
+        "o": [
+          "A trailing space character in some rows",
+          "A broken SUM formula",
+          "Negative numbers",
+          "A pie chart bug"
+        ],
+        "a": 0,
+        "e": "Spreadsheets treat 'Food' and 'Food ' as two distinct text strings."
+      },
+      {
+        "id": "d7-q20",
+        "q": "Which deliverable satisfies the Day 7 project brief?",
+        "o": [
+          "A workbook with clean raw data, category/month summaries, KPI cards, 3 charts, and a 5-line insight note with one action",
+          "Just a screenshot of raw bank rows",
+          "A blank sheet with 5 formulas",
+          "A list of 5 websites"
+        ],
+        "a": 0,
+        "e": "The complete project combines clean data, dynamic summaries, 3 charts, KPIs, and an actionable insight note."
+      }
+    ]
+  }
+]

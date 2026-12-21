@@ -1,0 +1,275 @@
+[
+  {
+    "day": 43,
+    "summary": "Exploratory Data Analysis (EDA) is structured curiosity: before building any model or executive deck, you inspect distributions, relationships, anomalies, and hypotheses on cleaned data and write down what you discover.",
+    "sections": [
+      {
+        "heading": "Start with Questions, Not Random Plots",
+        "body": "EDA means systematically investigating your cleaned dataset to understand its shape, spot surprises, and form testable hypotheses. Start by listing 5–8 focused questions—such as 'How skewed are order values?', 'Which regions show higher return rates?', and 'When do cancellations spike?'"
+      },
+      {
+        "heading": "Univariate, Bivariate, and Multivariate Views",
+        "body": "Move from simple to richer views in layers. Univariate EDA examines one variable at a time (histograms for numeric spread, value_counts/bar plots for categories). Bivariate EDA tests pairs (scatter plots for numeric vs. numeric, boxplots for numeric across categories). Multivariate EDA adds a third dimension using color (hue) or small multiples to spot interactions."
+      },
+      {
+        "heading": "Checking Missing Patterns and Bias",
+        "body": "Even after cleaning, verify whether remaining missing flags cluster in specific groups—for example, whether 'delivery_rating' is mostly missing for orders that were cancelled or delayed. Missingness itself is often a powerful analytical clue!"
+      },
+      {
+        "heading": "Documenting Findings and Forming Hypotheses",
+        "body": "Never leave notebooks as walls of unlabeled charts. Under every plot, write 1–2 concise Markdown sentences stating what the visual shows and what hypothesis it raises for deeper checks (e.g., 'Orders above 5 days delivery have 3x higher churn—test courier delay impact')."
+      }
+    ],
+    "example": {
+      "title": "Layered EDA on Order Value and Delivery Speed",
+      "scenario": "You load cleaned orders and explore why repeat purchases vary across cities.",
+      "input": "df.describe() -> order_value mean=1450, median=780\ndf.groupby('city')['delivery_days'].median() -> Pune=2, Metro-X=6",
+      "steps": [
+        "Univariate: Mean (1450) >> Median (780) tells you order_value is strongly right-skewed with a long tail of high orders.",
+        "Bivariate: Comparing median delivery_days across cities reveals Metro-X takes 6 days vs. 2 days in Pune.",
+        "Hypothesis: Slow delivery in Metro-X may drive higher cancellation/churn—check cancellation rate by delivery_days bucket next."
+      ],
+      "result": "Two numbers and one grouped comparison uncover a clear operational hypothesis."
+    },
+    "commonMistake": "Jumping straight into machine learning or producing 25 unlabeled plots without writing down what each check actually revealed.",
+    "keyTakeaways": [
+      "Follow a structured flow: Questions -> Univariate -> Bivariate -> Multivariate -> Hypotheses.",
+      "Compare mean vs. median immediately to spot skewness.",
+      "Inspect whether missing values cluster in particular segments.",
+      "Write a 1–2 sentence takeaway beneath every chart."
+    ]
+  },
+  {
+    "day": 44,
+    "summary": "Matplotlib is Python's foundational plotting library. Learning the clean Figure + Axes interface (fig, ax = plt.subplots()) lets you build reproducible line, bar, histogram, and scatter charts automatically every week.",
+    "sections": [
+      {
+        "heading": "Figure and Axes (fig, ax) Architecture",
+        "body": "Think of the Figure (fig) as the entire canvas/page and Axes (ax) as an individual plot inside it. Calling fig, ax = plt.subplots(figsize=(8, 4)) gives you explicit control over titles (ax.set_title), axis labels (ax.set_xlabel / ax.set_ylabel), legends (ax.legend), and formatting—avoiding confusion when drawing multiple charts in one script."
+      },
+      {
+        "heading": "Four Core Chart Methods",
+        "body": "Matplotlib draws the four core plots cleanly: ax.plot(x, y) for trends over time, ax.bar(cats, vals) or ax.barh(...) for category comparisons, ax.hist(vals, bins=20) for distributions, and ax.scatter(x, y, alpha=0.5) for relationships."
+      },
+      {
+        "heading": "Multi-Panel Subplots",
+        "body": "Create side-by-side comparisons easily with fig, axes = plt.subplots(1, 2, figsize=(12, 4)). Plot on axes[0] and axes[1] independently, then call plt.tight_layout() so axis labels never overlap."
+      },
+      {
+        "heading": "Styling and Saving High-Resolution Figures",
+        "body": "Remove distracting top and right borders (ax.spines['top'].set_visible(False)), add subtle light gridlines, and save crisp images for reports or GitHub READMEs using fig.savefig('revenue_trend.png', dpi=150, bbox_inches='tight')."
+      }
+    ],
+    "example": {
+      "title": "Building and Saving a Clean Monthly Revenue Line Chart",
+      "scenario": "Automate Monday's weekly trend chart in 6 clean lines of Matplotlib.",
+      "input": "months = ['Jan', 'Feb', 'Mar', 'Apr']\nrev = [120, 145, 138, 172]",
+      "steps": [
+        "fig, ax = plt.subplots(figsize=(7, 4))",
+        "ax.plot(months, rev, marker='o', linewidth=2.5)",
+        "ax.set_title('Monthly Revenue Rebounded to Rs 172k in April'); ax.set_ylabel('Revenue (Rs k)'); ax.set_ylim(0, 200)",
+        "fig.savefig('monthly_rev.png', dpi=150, bbox_inches='tight')"
+      ],
+      "result": "Saves a crisp, properly labeled, zero-baseline PNG chart automatically on every script run."
+    },
+    "commonMistake": "Mixing global plt.title() / plt.plot() calls across multiple figures, causing labels or lines to land on the wrong chart—always use explicit fig, ax = plt.subplots()!",
+    "keyTakeaways": [
+      "Use fig, ax = plt.subplots() so every chart has its own explicit Axes handle.",
+      "Always set descriptive titles and axis units via ax.set_title / set_xlabel / set_ylabel.",
+      "Use plt.tight_layout() and bbox_inches='tight' so labels aren't clipped when saving.",
+      "alpha transparency on scatter plots prevents overlapping points from hiding density."
+    ]
+  },
+  {
+    "day": 45,
+    "summary": "Seaborn builds on Matplotlib to make statistical exploration fast and expressive—letting you inspect distributions, skewness, category splits with hue, and correlation heatmaps in single lines of code.",
+    "sections": [
+      {
+        "heading": "Reading Distributions: histplot, kdeplot, boxplot, violin",
+        "body": "sns.histplot(df, x='order_val', bins=30, kde=True) shows frequency counts alongside a smooth density curve (KDE). sns.boxplot(df, x='region', y='order_val') summarizes each group's median, IQR box, whiskers, and outlier dots side-by-side—ideal for seeing why a mean differs sharply from a median in skewed retail data! Violin plots add full distribution shape alongside the box summary."
+      },
+      {
+        "heading": "Comparing Subgroups with hue and countplot",
+        "body": "Add hue='status' to nearly any Seaborn chart—such as sns.countplot(data=df, x='city', hue='status') or sns.histplot(..., hue='tier')—to split bars or curves by subgroup automatically. Because Seaborn returns or accepts a Matplotlib ax, you can still customize titles and save with fig.savefig()."
+      },
+      {
+        "heading": "Multi-Variable Exploration: pairplot and heatmap",
+        "body": "sns.pairplot(df[['age', 'tenure', 'spend']]) grids scatter plots and histograms for every numeric pair in one line. sns.heatmap(df.corr(numeric_only=True), annot=True, cmap='coolwarm', center=0) visualizes pairwise linear correlations at a glance."
+      },
+      {
+        "heading": "Choosing Bin Widths Carefully",
+        "body": "In histograms, too few bins (e.g., 3 bins) hide bimodal peaks, while too many bins (200 bins) create spiky noise. Try 20–40 bins or inspect multiple bin sizes, and remember a strong heatmap correlation still does NOT prove causation!"
+      }
+    ],
+    "example": {
+      "title": "Spotting Skewness Between Mean and Median Order Value",
+      "scenario": "Average order value is Rs 1,450 while median order value is Rs 780. Why?",
+      "input": "sns.histplot(data=orders, x='amount', bins=30, kde=True)\nsns.boxplot(data=orders, x='tier', y='amount')",
+      "steps": [
+        "Histplot shows a tall peak between Rs 300–900 with a long right tail stretching past Rs 8,000 (right-skewed).",
+        "Boxplot split by customer tier reveals Gold buyers' upper tail pulls the overall mean up to Rs 1,450.",
+        "Report median (Rs 780) + IQR alongside mean so typical customer baskets aren't overstated."
+      ],
+      "result": "Visualizing the distribution immediately explains the mean-vs-median gap."
+    },
+    "commonMistake": "Using too few or too many histogram bins without testing alternatives, or interpreting a dark cell in a Seaborn correlation heatmap as proof of cause-and-effect.",
+    "keyTakeaways": [
+      "histplot + kde=True shows peaks and skewness; boxplot compares medians and spread across groups.",
+      "hue='category' instantly splits any Seaborn plot by subgroup.",
+      "heatmap(df.corr(numeric_only=True), annot=True) scans numeric correlations quickly.",
+      "Always test reasonable histogram bin counts and never assume correlation implies causation."
+    ]
+  },
+  {
+    "day": 46,
+    "summary": "A single 10,000-unit order could be an input typo or your biggest wholesale buyer. Today teaches how to detect outliers statistically and visually, apply clear treatment rules, examine relationships, and avoid Simpson's paradox.",
+    "sections": [
+      {
+        "heading": "Statistical & Visual Outlier Detection",
+        "body": "Two main statistical rules spot unusual values: the 1.5 × IQR rule (works well even on skewed data: outside [Q1 - 1.5×IQR, Q3 + 1.5×IQR]) and z-scores (z = (x - mean) / std, flagging |z| > 3 on roughly bell-shaped normal data). Visually, boxplots and scatter plots reveal isolated extreme points immediately."
+      },
+      {
+        "heading": "Keep, Cap, or Remove: Context-Driven Rules",
+        "body": "Never delete outliers automatically! Follow a three-option decision rule: 1) Remove ONLY if proven to be an impossible data error (age = 240, negative duration); 2) Keep and segment separately if genuine ('Wholesale / VIP buyer'); 3) Cap (Winsorize) or log-transform when needed so extreme valid points don't crush chart readability or linear regression fits."
+      },
+      {
+        "heading": "Relationships, Correlation, and Influence",
+        "body": "Use scatter plots to check whether two variables move together linearly, curvedly, or not at all—and check how one extreme point can artificially inflate correlation r from 0.1 to 0.8! Plot both with and without the extreme point to check sensitivity."
+      },
+      {
+        "heading": "Simpson's Paradox",
+        "body": "A trend that appears in combined aggregated data can completely reverse when split by subgroup! For example, Courier A might look slower overall ONLY because it handles 90% of hard rural routes, while beating Courier B within BOTH urban and rural routes separately. Always check key subgroups before concluding."
+      }
+    ],
+    "example": {
+      "title": "Investigating a 10,000-Unit Order and Checking Sensitivity",
+      "scenario": "Normal orders are 1–8 units, but one order shows qty = 10,000.",
+      "input": "Normal orders mean = 3.2 units | With 10,000-unit order included, overall mean jumps to 23.1 units!",
+      "steps": [
+        "Inspect the row: Customer = 'Metro Corporate Procurement', Unit Price paid & invoice verified -> genuine wholesale client, NOT a typo.",
+        "Instead of deleting real revenue, tag segment = 'Wholesale' vs. 'Retail'.",
+        "Report Retail mean (3.2) and Wholesale separately, or report median (3.0) overall."
+      ],
+      "result": "Preserves accurate wholesale revenue while keeping retail averages unskewed."
+    },
+    "commonMistake": "Automatically running df = df[df['amount'] < upper_fence] and silently erasing legitimate VIP/wholesale customers.",
+    "keyTakeaways": [
+      "Use IQR for skewed data and z-scores (|z| > 3) for roughly symmetric data.",
+      "Never delete outliers blindly—verify whether they are typos (remove) or real extremes (keep/segment/cap).",
+      "Check how one extreme point changes correlation r.",
+      "Watch for Simpson's paradox by checking trends inside key subgroups."
+    ]
+  },
+  {
+    "day": 47,
+    "summary": "A good chart informs; a great chart persuades clearly in seconds. Applying visual storytelling rules—takeaway titles, purposeful color emphasis, decluttering, proper ordering, and annotations—turns messy plots into executive communication.",
+    "sections": [
+      {
+        "heading": "Takeaway Titles and Proper Ordering",
+        "body": "Never leave a chart titled 'Revenue vs. City'. Write the key conclusion right in the headline: 'Hyderabad Drives 42% of Revenue While Pune Grew Fastest (+28%)'. Sort category bars from highest to lowest (unless categories have an intrinsic order like Months or Age Brackets) so readers grasp rankings instantly."
+      },
+      {
+        "heading": "Color for Emphasis, Not Decoration",
+        "body": "Rainbow palettes force the viewer's brain to decode 10 arbitrary colors. Instead, paint background bars a calm neutral gray/slate and use ONE bold accent color (e.g., purple or teal) exclusively for the bar or line you want to spotlight. Also use colorblind-safe palettes (like viridis or blue-orange rather than red-green alone)."
+      },
+      {
+        "heading": "Decluttering, Direct Labels, and Small Multiples",
+        "body": "Strip unnecessary borders, dark gridlines, and redundant legends when direct value labels or inline line-end labels fit cleanly. When 8 lines tangle together in a 'spaghetti chart', split them into Small Multiples (faceted sub-charts sharing identical axes) so every series is effortless to compare."
+      },
+      {
+        "heading": "Direct Annotations and Honesty",
+        "body": "Add a brief text annotation pointing right at a sudden spike or drop ('May promo launch' or 'Courier outage') so viewers understand why a curve moved without reading a separate paragraph. Keep bar baselines at 0 and avoid 3D or multi-slice pies."
+      }
+    ],
+    "example": {
+      "title": "Upgrading a 'Bad Chart' to an Executive Slide",
+      "scenario": "A 7-bar rainbow chart titled 'Region Sales' with rotated x-labels and heavy gridlines.",
+      "input": "Bars unsorted, 7 bright neon colors, vertical y-labels, no insight title.",
+      "steps": [
+        "Flip to a horizontal bar chart sorted descending so all 7 region names read cleanly horizontally.",
+        "Color 6 regions soft gray-blue and highlight the #1 growth region in bright purple.",
+        "Replace title with: 'South Led Q2 Growth (+28%), Outpacing All Other Regions' and label bar ends directly."
+      ],
+      "result": "Viewers absorb the ranking and main insight in under 3 seconds."
+    },
+    "commonMistake": "Using rainbow colors with no focal point, leaving categories alphabetically unsorted, or putting 8 overlapping lines on one spaghetti plot.",
+    "keyTakeaways": [
+      "Put the insight directly in the chart title.",
+      "Use muted gray for context and one bright accent color for emphasis (plus colorblind-safe palettes).",
+      "Sort bars by value and use Small Multiples instead of spaghetti line charts.",
+      "Annotate key spikes/drops directly on the chart."
+    ]
+  },
+  {
+    "day": 48,
+    "summary": "Week 7 Boss Review tests your full Python exploratory and visualization toolkit: structured EDA workflow, Matplotlib fig/ax plotting, Seaborn statistical plots, outlier/correlation judgement, Simpson's paradox, and visual storytelling.",
+    "sections": [
+      {
+        "heading": "Structured EDA & Visualization Mechanics",
+        "body": "Follow Questions -> Univariate -> Bivariate -> Multivariate -> Documented Hypotheses. Build reliable plots using Matplotlib's explicit fig, ax = plt.subplots() API and Seaborn's histplot, boxplot, countplot(hue=...), and heatmap."
+      },
+      {
+        "heading": "Statistical Judgement in Plots",
+        "body": "Spot skewness by comparing histograms/boxplots and mean vs. median, treat outliers thoughtfully (remove only proven errors, segment/cap valid extremes), test bin sizes, and stay alert for Simpson's paradox and spurious correlations."
+      },
+      {
+        "heading": "Storytelling Polish",
+        "body": "Declutter spines and gridlines, sort bars meaningfully, use color solely for emphasis (accessibility-friendly), split tangled lines into small multiples, and lead with an insight-driven title."
+      }
+    ],
+    "example": {
+      "title": "Quick Visual Critique Checklist",
+      "scenario": "Before exporting any chart for Day 49's EDA report, check 4 rules.",
+      "input": "1. Does the title state the takeaway?\n2. Are bars sorted & starting at 0?\n3. Is color purposeful (not rainbow)?\n4. Are units and annotations clear?",
+      "steps": [
+        "Verify zero-baseline on bars and readable font sizes.",
+        "Replace spaghetti lines with small multiples if > 4 series.",
+        "Export cleanly with bbox_inches='tight' and 150+ dpi."
+      ],
+      "result": "Publication-grade EDA visuals ready for leadership."
+    },
+    "commonMistake": "Using rainbow bars, spaghetti line plots, bare plt calls across multiple charts, or claiming causation from a correlation heatmap.",
+    "keyTakeaways": [
+      "Explicit fig, ax = plt.subplots() avoids cross-figure mix-ups.",
+      "Boxplots & histplots expose skewness and outliers instantly.",
+      "Subgroup splits uncover Simpson's paradox.",
+      "Insight title + purposeful color + sorted bars = crisp visual storytelling."
+    ]
+  },
+  {
+    "day": 49,
+    "summary": "Week 7's capstone project delivers a complete Exploratory Data Analysis (EDA) Report on customer churn—uncovering what actually separates churned customers from retained ones using clear stats and compelling visuals, before any machine learning model is built.",
+    "sections": [
+      {
+        "heading": "Framing Churn EDA Around Clear Questions",
+        "body": "First measure the overall churn rate (e.g., 24% of customers churned) as your baseline benchmark. Then slice churn rate across every candidate driver: contract type, tenure bucket, monthly charges, support tickets raised, payment method, and product usage—asking 'Which segment churns far above the 24% baseline?'"
+      },
+      {
+        "heading": "Comparing Churned vs. Retained Distributions",
+        "body": "Use Seaborn countplots (with normalized churn % bars rather than raw counts alone), side-by-side boxplots (e.g., tenure of churned vs. retained), histograms with hue='churned', and correlation heatmaps. Watching percentages instead of raw counts prevents huge groups from looking falsely riskier."
+      },
+      {
+        "heading": "Synthesizing Top Drivers and Actionable Recommendations",
+        "body": "An EDA report ends with clear ranked findings—such as 'Month-to-month contracts churn at 42% vs. 11% on annual plans' and 'Customers with >= 3 support tickets in Month 1 churn at 3x baseline'—paired with concrete product/retention hypotheses to test next."
+      }
+    ],
+    "example": {
+      "title": "Why Comparing Churn RATE Beats Raw Churn Count",
+      "scenario": "Segment A has 1,000 customers and 150 churned. Segment B has 200 customers and 90 churned.",
+      "input": "Segment A: 150 / 1000 = 15% churn\nSegment B: 90 / 200 = 45% churn",
+      "steps": [
+        "Looking only at raw churn counts (150 vs. 90) wrongly makes Segment A look like the bigger risk.",
+        "Computing churn rate per segment via df.groupby('segment')['churned'].mean() * 100 reveals Segment B is 3x riskier (45% vs. 15%).",
+        "Plot sorted horizontal bars of Churn Rate (%) with a vertical dashed line showing the overall company average."
+      ],
+      "result": "Leadership immediately spots Segment B as the top priority for retention action."
+    },
+    "commonMistake": "Plotting raw counts of churned customers per segment instead of churn RATES (%), or jumping straight to training a predictive model before exploring the data.",
+    "keyTakeaways": [
+      "Always benchmark subgroup churn rates against the overall company churn rate.",
+      "Compare distributions of tenure, spend, and support tickets with hue='churned'.",
+      "Explain why every chart matters in clear Markdown takeaways.",
+      "Summarize top 3–5 churn drivers and concrete retention actions."
+    ]
+  }
+]

@@ -1,115 +1,29 @@
-import { randomBytes } from "node:crypto";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest,NextResponse } from "next/server";
+import { randomBytes,scryptSync,timingSafeEqual } from "node:crypto";
 import { pool } from "@/lib/db";
-import { SESSION_COOKIE, hashToken, verifyPassword, MAX_PASSWORD_LENGTH } from "@/lib/auth";
-import { readJsonObject } from "@/lib/request-body";
-import { isTrustedOrigin } from "@/lib/csrf";
-import { checkRateLimits } from "@/lib/rate-limit";
-import { normalizeLoginIdentifier } from "@/lib/student-registration";
-import type { PoolClient } from "pg";
+import { SESSION_COOKIE,hashToken,hashPassword } from "@/lib/auth";
 
-export const runtime = "nodejs";
-
-export async function POST(req: NextRequest) {
-  if (!isTrustedOrigin(req.headers.get("origin"))) {
-    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
-  }
-
-  const ipRateLimit = await checkRateLimits(req, [{ name: "login-ip", requests: 30, window: "15 m" }]);
-  if (ipRateLimit.status === "unavailable") {
-    return NextResponse.json({ error: "Authentication service is temporarily unavailable." }, { status: 503 });
-  }
-  if (ipRateLimit.status === "rate_limited") {
-    return NextResponse.json({ error: "Too many requests. Please try again later." }, {
-      status: 429,
-      headers: { "Retry-After": String(ipRateLimit.retryAfterSeconds) },
-    });
-  }
-
-  const parsed = await readJsonObject(req, 4 * 1024);
-  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
-  const body = parsed.value;
-  const identifier = String(body.email ?? "");
-  const normalized = normalizeLoginIdentifier(identifier);
-  const password = String(body.password ?? "");
-  const requestedRole = body.role === "mentor" ? "mentor" : "student";
-  if (!normalized ||
-      password.length < 12 || password.length > MAX_PASSWORD_LENGTH) {
-    return NextResponse.json({ error: "Enter a valid email or phone number and a password between 12 and 128 characters." }, { status: 400 });
-  }
-  const identifierKey = normalized.email ?? normalized.phone!;
-
-  const rateLimit = await checkRateLimits(req, [{
-    name: "login-email-ip", requests: 5, window: "15 m", identityParts: [identifierKey],
-  }]);
-  if (rateLimit.status === "unavailable") {
-    return NextResponse.json({ error: "Authentication service is temporarily unavailable." }, { status: 503 });
-  }
-  if (rateLimit.status === "rate_limited") {
-    return NextResponse.json({ error: "Too many requests. Please try again later." }, {
-      status: 429,
-      headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
-    });
-  }
-
-  let client: PoolClient | null = null;
-  try {
-    client = await pool.connect();
+export const runtime="nodejs";
+function checkPassword(password:string,stored:string){const [salt,key]=stored.split(":");if(!salt||!key)return false;const actual=scryptSync(password,salt,64);const expected=Buffer.from(key,"hex");return actual.length===expected.length&&timingSafeEqual(actual,expected)}
+export async function POST(req:NextRequest){
+  const body=await req.json();const email=String(body.email??"").trim().toLowerCase();const phone=String(body.phone??"").trim().slice(0,32);const password=String(body.password??"");const role=body.role==="mentor"?"mentor":"student";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<12)return NextResponse.json({error:"Enter your email and a password of at least 12 characters."},{status:400});
+  const client=await pool.connect();
+  try{
     await client.query("BEGIN");
-    const found = normalized.email
-      ? await client.query(
-        "SELECT id,email,full_name,role,password_hash,account_status FROM dataquest.dq_learners WHERE lower(btrim(email))=$1 FOR UPDATE",
-        [normalized.email],
-      )
-      : await client.query(
-        "SELECT id,email,full_name,role,password_hash,account_status FROM dataquest.dq_learners WHERE regexp_replace(phone, '[^0-9]', '', 'g')=regexp_replace($1, '[^0-9]', '', 'g') FOR UPDATE",
-        [normalized.phone],
-      );
-    const user = found.rows[0];
-    if (!user || user.account_status !== "active" || !user.password_hash ||
-        !(await verifyPassword(password, user.password_hash))) {
-      await client.query("ROLLBACK");
-      return NextResponse.json({ error: "We couldn't sign you in with those details." }, { status: 401 });
+    let found=await client.query("SELECT id,email,full_name,role,password_hash,account_status FROM dataquest.dq_learners WHERE email=$1 FOR UPDATE",[email]);
+    if(!found.rowCount&&role==="mentor"){
+      await client.query("SELECT pg_advisory_xact_lock(551803)");
+      const count=await client.query("SELECT count(*)::int AS n FROM dataquest.dq_learners WHERE role='mentor'");
+      if(count.rows[0].n===0&&phone.length>=7){const displayName=email.split("@")[0].slice(0,100)||"Mentor";const created=await client.query("INSERT INTO dataquest.dq_learners(email,full_name,phone,role,password_hash,account_status) VALUES($1,$2,$3,'mentor',$4,'active') RETURNING id,email,full_name,role,password_hash,account_status",[email,displayName,phone,hashPassword(password)]);found=created;}
     }
-
-    // The login form's role is only a legacy sign-in selector. Tenant role and
-    // membership are determined from database state, never from the request.
-    const memberships = await client.query(
-      "SELECT m.id,m.role,o.name AS organization_name,o.slug AS organization_slug FROM dataquest.dq_organization_memberships m JOIN dataquest.dq_organizations o ON o.id=m.organization_id WHERE m.learner_id=$1 AND m.status='active' AND o.status='approved' ORDER BY o.name,o.slug,m.id FOR SHARE OF m,o",
-      [user.id],
-    );
-    if (memberships.rows.length === 0 && user.role !== requestedRole) {
-      await client.query("ROLLBACK");
-      return NextResponse.json({ error: "We couldn't sign you in with those details." }, { status: 401 });
+    const user=found.rows[0];
+    if(!user||user.account_status!=="active"||user.role!==role||!user.password_hash||!checkPassword(password,user.password_hash)){
+      await client.query("ROLLBACK");return NextResponse.json({error:"We couldn't sign you in with those details."},{status:401});
     }
-
-    const selectedMembership = memberships.rows.length === 1 ? memberships.rows[0] : null;
-    const token = randomBytes(32).toString("base64url");
-    const digest = hashToken(token);
-    await client.query(
-      "INSERT INTO dataquest.dq_auth_sessions(token_hash,learner_id,expires_at,active_membership_id) VALUES($1,$2,now()+interval '7 days',$3)",
-      [digest, user.id, selectedMembership?.id ?? null],
-    );
-    await client.query("UPDATE dataquest.dq_learners SET last_active_at=now() WHERE id=$1", [user.id]);
-    await client.query("COMMIT");
-
-    const effectiveRole = selectedMembership?.role ?? user.role;
-    const response = NextResponse.json({
-      user: { email: user.email, name: user.full_name, role: effectiveRole },
-      membershipSelectionRequired: memberships.rows.length > 1,
-    }, { headers: { "Cache-Control": "private, no-store" } });
-    response.cookies.set(SESSION_COOKIE, token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7,
-    });
-    return response;
-  } catch {
-    if (client) await client.query("ROLLBACK").catch(() => {});
-    return NextResponse.json({ error: "Sign-in is temporarily unavailable." }, { status: 503 });
-  } finally {
-    client?.release();
-  }
+    const token=randomBytes(32).toString("base64url");const digest=hashToken(token);
+    await client.query("INSERT INTO dataquest.dq_auth_sessions(token_hash,learner_id,expires_at) VALUES($1,$2,now()+interval '7 days')",[digest,user.id]);
+    await client.query("UPDATE dataquest.dq_learners SET last_active_at=now() WHERE id=$1",[user.id]);await client.query("COMMIT");
+    const response=NextResponse.json({user:{email:user.email,name:user.full_name,role:user.role}});response.cookies.set(SESSION_COOKIE,token,{httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV==="production",path:"/",maxAge:60*60*24*7});return response;
+  }catch(e){await client.query("ROLLBACK");console.error("Sign-in failed",e);return NextResponse.json({error:"Sign-in is temporarily unavailable."},{status:503});}finally{client.release()}
 }

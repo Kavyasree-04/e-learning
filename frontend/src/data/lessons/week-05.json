@@ -1,0 +1,277 @@
+[
+  {
+    "day": 29,
+    "summary": "Python lets you automate repetitive cleaning, analysis, and reporting tasks that choke spreadsheets. Today covers Jupyter/Colab notebooks, variables, core data types, arithmetic, and clean f-string output.",
+    "sections": [
+      {
+        "heading": "Jupyter / Colab Notebooks: Code vs. Markdown Cells",
+        "body": "Data analysts frequently work in Jupyter or Google Colab notebooks because they mix live executable Code cells with formatted Markdown explanation cells (headings, bullet notes, insights) in one shareable document. Cells can be run in any order—so if you edit an earlier variable, re-run dependent cells from top to bottom ('Restart & Run All') before sharing."
+      },
+      {
+        "heading": "Variables, Assignment (=), and Naming Rules",
+        "body": "A variable stores a value under a clear name, such as order_total = 1200. Notice that a single equals sign (=) assigns a value, whereas double equals (==) tests equality! Variable names use lowercase snake_case (tax_rate, total_price), may contain letters, numbers, and underscores, cannot start with a digit, and cannot use reserved words like for or class."
+      },
+      {
+        "heading": "Four Core Data Types",
+        "body": "Python automatically infers types: int for whole numbers (42), float for decimals (19.99), str for text wrapped in quotes ('Hyderabad'), and bool for True or False (capitalized!). You cannot directly add a string and an integer—\"100\" + 50 raises a TypeError—so convert text input with int(\"100\") or float(\"19.5\") first."
+      },
+      {
+        "heading": "print(), input(), Arithmetic, and f-Strings",
+        "body": "Arithmetic uses + - * / (normal division returning float), // (floor division), % (modulo remainder), and ** (exponent). Use input(\"Prompt: \") to collect user text (always returns a str!), and format clean readable output with f-strings: print(f\"Total with tax: Rs {total:.2f}\"). Comments starting with # explain why code exists."
+      }
+    ],
+    "example": {
+      "title": "Tip and Tax Calculator with f-Strings",
+      "scenario": "Compute total bill for a Rs 800 meal with 5% tax and 10% tip.",
+      "input": "subtotal = 800\ntax_rate = 0.05\ntip_rate = 0.10",
+      "steps": [
+        "tax = subtotal * tax_rate  # 40.0",
+        "tip = subtotal * tip_rate  # 80.0",
+        "total = subtotal + tax + tip  # 920.0",
+        "print(f\"Subtotal: Rs {subtotal:.2f} | Total: Rs {total:.2f}\")"
+      ],
+      "result": "Prints: Subtotal: Rs 800.00 | Total: Rs 920.00"
+    },
+    "commonMistake": "Forgetting that input() ALWAYS returns a string (str), so price = input(\"Price: \") followed by price * 1.18 crashes with TypeError—wrap it in float(input(...))!",
+    "keyTakeaways": [
+      "= assigns a variable; == compares two values for equality.",
+      "Four core types: int, float, str, bool (True/False capitalized).",
+      "Always convert input() text with int() or float() before doing math.",
+      "f-strings like f\"Total: {total:.2f}\" format numbers cleanly inside text."
+    ]
+  },
+  {
+    "day": 30,
+    "summary": "Instead of creating 50 separate variables, Python stores collections of items in four built-in containers: lists (ordered, changeable), tuples (ordered, fixed), dictionaries (key-value lookups), and sets (unique items).",
+    "sections": [
+      {
+        "heading": "Lists and Indexing/Slicing",
+        "body": "A list holds an ordered, mutable sequence in square brackets: prices = [120, 250, 90]. Python uses 0-based indexing: prices[0] is 120 and prices[-1] is the last item (90). Slicing prices[0:2] takes items at index 0 and 1 (stopping BEFORE index 2). Use .append(x) to add, .remove(x) to delete a value, and .sort() / sorted(prices) to order items."
+      },
+      {
+        "heading": "Tuples: Immutable Sequences",
+        "body": "A tuple looks like a list with parentheses: coords = (17.38, 78.48). Unlike lists, tuples are immutable—you cannot append, overwrite, or remove elements after creation. Use tuples for fixed pairs (coordinates, RGB colors, database record rows) that should stay protected from accidental edits."
+      },
+      {
+        "heading": "Dictionaries: Fast Key-Value Mapping",
+        "body": "A dictionary maps unique keys to values inside curly braces: stock = {\"apples\": 12, \"milk\": 5}. Lookup by key is nearly instant, and using stock.get(\"bread\", 0) safely returns 0 instead of crashing with KeyError if \"bread\" isn't present. Loop over entries cleanly with for item, qty in stock.items():."
+      },
+      {
+        "heading": "Sets: Uniqueness and Fast Membership",
+        "body": "A set stores unordered unique elements: cities = {\"Pune\", \"Kochi\", \"Pune\"} automatically collapses to {\"Pune\", \"Kochi\"}. Sets make deduplicating lists (list(set(raw_cities))) and checking membership (if \"Kochi\" in cities:) super fast, and support union (|) and intersection (&)."
+      }
+    ],
+    "example": {
+      "title": "Counting Unique Words in Customer Reviews",
+      "scenario": "Find unique words and word frequencies in a short review list.",
+      "input": "words = [\"fast\", \"clean\", \"fast\", \"helpful\", \"clean\", \"fast\"]",
+      "steps": [
+        "Unique words via set: unique_words = set(words) -> {'fast', 'clean', 'helpful'} (3 unique).",
+        "Count frequency with a dictionary: counts = {}",
+        "Loop: for w in words: counts[w] = counts.get(w, 0) + 1"
+      ],
+      "result": "counts = {'fast': 3, 'clean': 2, 'helpful': 1}—computed safely without KeyError using .get()."
+    },
+    "commonMistake": "Modifying a list (removing items) while looping directly over that same list—which skips elements! Instead, build a new filtered list or loop over a copy.",
+    "keyTakeaways": [
+      "List []: ordered & mutable; 0-indexed; slice end index is exclusive.",
+      "Tuple (): ordered & immutable for fixed data.",
+      "Dict {k: v}: key-value mapping; use .get(k, default) to avoid KeyError.",
+      "Set {a, b}: automatically deduplicates and gives fast membership checks."
+    ]
+  },
+  {
+    "day": 31,
+    "summary": "Conditions and loops let Python inspect thousands of records automatically—flagging suspicious orders, skipping invalid rows, and building clean transformed lists in milliseconds.",
+    "sections": [
+      {
+        "heading": "Conditional Branching: if, elif, else",
+        "body": "Python uses indentation (4 spaces) instead of braces to define blocks. Use if, elif (else-if), and else with comparisons (==, !=, >, >=, <, <=) and logical operators (and, or, not). Only the first matching branch runs."
+      },
+      {
+        "heading": "For Loops, range(), and enumerate()",
+        "body": "A for loop iterates over every element in a sequence: for order in orders:. Use range(5) for numbers 0, 1, 2, 3, 4 (notice it stops BEFORE 5!), or range(1, 6) for 1..5. When you need BOTH the index and value, use enumerate(orders, start=1) instead of manual counter variables."
+      },
+      {
+        "heading": "While Loops, break, and continue",
+        "body": "A while loop repeats as long as a condition stays True—always make sure the condition eventually becomes False (e.g., incrementing a counter) so you don't create an infinite loop. Inside any loop, break exits the loop immediately, while continue skips the rest of the current iteration and jumps to the next item."
+      },
+      {
+        "heading": "List Comprehensions",
+        "body": "Python lets you build a transformed or filtered list in one readable line: high_orders = [x for x in amounts if x > 5000]. That replaces 4 lines of empty-list initialization + for + if + .append() cleanly."
+      }
+    ],
+    "example": {
+      "title": "Flagging Suspicious Orders Automatically",
+      "scenario": "Scan order amounts and flag anything negative (error) or >= Rs 10,000 (manual review).",
+      "input": "orders = [450, 12500, -50, 3200]",
+      "steps": [
+        "Loop with index: for idx, amt in enumerate(orders, start=1):",
+        "If amt < 0: print(f\"Order {idx}: Invalid negative amount\")",
+        "Elif amt >= 10000: print(f\"Order {idx}: Flagged for review\")",
+        "List comprehension for valid amounts: valid = [x for x in orders if x > 0] -> [450, 12500, 3200]"
+      ],
+      "result": "Order 2 flagged for review, Order 3 flagged invalid, and clean list valid = [450, 12500, 3200]."
+    },
+    "commonMistake": "Forgetting that range(1, 10) stops at 9 (off-by-one error), or writing a while loop that never updates its loop condition.",
+    "keyTakeaways": [
+      "if / elif / else uses 4-space indentation and Python's and / or / not.",
+      "range(start, stop) includes start and excludes stop.",
+      "break exits a loop completely; continue skips to the next iteration.",
+      "List comprehensions [expr for x in items if cond] filter and transform concisely."
+    ]
+  },
+  {
+    "day": 32,
+    "summary": "Copying the same cleaning snippet across six notebooks leads to inconsistent bugs. Wrapping reusable steps into well-named functions and importing standard or custom modules keeps your code DRY (Don't Repeat Yourself).",
+    "sections": [
+      {
+        "heading": "Defining Functions with def, Parameters, and return",
+        "body": "Define a function with def clean_city(name, default=\"Unknown\"):. Parameters can have default values so callers may omit optional arguments. Crucially, use return to hand back a computed value so the caller can store or reuse it (res = clean_city(\" pune \")). Using print() instead of return displays text on screen but hands back None!"
+      },
+      {
+        "heading": "Variable Scope and Docstrings",
+        "body": "Variables created inside a function are local—they exist only while that function runs and don't overwrite identically named variables outside. Start every reusable function with a concise docstring (\"\"\"Trim and title-case a city string.\"\"\") explaining what it expects and returns."
+      },
+      {
+        "heading": "Standard Library Imports",
+        "body": "Python includes a rich standard library—no installation needed. Useful modules for analysts include math (sqrt, ceil), statistics (mean, median, stdev), datetime (parsing dates and timedeltas), and csv. Import cleanly with import statistics or from datetime import datetime."
+      },
+      {
+        "heading": "Writing Your Own Reusable Module (DRY)",
+        "body": "Save common helpers (like clean_city, parse_date, flag_outliers) in a file named utils.py. Any notebook in the same folder can then run from utils import clean_city—so fixing a bug once fixes it everywhere automatically (DRY: Don't Repeat Yourself)."
+      }
+    ],
+    "example": {
+      "title": "Writing a Reusable Net-Price Helper Function",
+      "scenario": "Six notebooks calculate discounted price + 18% GST repeatedly.",
+      "input": "def final_price(price, discount_pct=0, tax_pct=18):\n    discounted = price * (1 - discount_pct / 100)\n    return round(discounted * (1 + tax_pct / 100), 2)",
+      "steps": [
+        "Call with defaults (0% discount, 18% tax): final_price(1000) -> 1180.0.",
+        "Call with 10% discount: final_price(1000, discount_pct=10) -> 900 * 1.18 = 1062.0.",
+        "Save inside pricing.py and import across all notebooks."
+      ],
+      "result": "One tested function returns exact numbers everywhere—if tax ever changes, update 1 place."
+    },
+    "commonMistake": "Writing print(result) instead of return result at the end of a helper function, then getting TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'.",
+    "keyTakeaways": [
+      "Always return computed results; print() only writes to output and returns None.",
+      "Default parameter values make optional settings easy.",
+      "Keep variables local inside functions instead of relying on globals.",
+      "Put shared helpers in a .py module so notebooks stay DRY."
+    ]
+  },
+  {
+    "day": 33,
+    "summary": "Real scripts read and write files on disk—and real files sometimes contain corrupted rows or missing paths. Using with open(), the csv module, and targeted try/except blocks keeps automated scripts resilient.",
+    "sections": [
+      {
+        "heading": "Safe File Handling with with open()",
+        "body": "Always open files using a context manager: with open(\"sales.csv\", \"r\", encoding=\"utf-8\", newline=\"\") as f:. The with block guarantees Python closes the file automatically when done—even if an error happens midway. Common modes are \"r\" (read), \"w\" (overwrite/write), and \"a\" (append)."
+      },
+      {
+        "heading": "Reading & Writing CSVs with the csv Module",
+        "body": "Never split CSV lines manually with line.split(\",\") because text fields like \"Hyderabad, India\" contain commas inside quotes! Python's built-in csv.DictReader(f) reads every row as a clean dictionary keyed by column header (row[\"city\"]), handling quotes and commas properly. csv.writer / csv.DictWriter writes clean output CSVs."
+      },
+      {
+        "heading": "Graceful Error Handling: try, except, finally",
+        "body": "If row 4,502 has price = \"N/A\", float(row[\"price\"]) raises ValueError and crashes an overnight job. Wrap risky conversions in try / except ValueError: to log and skip/flag the bad row cleanly, using finally for any cleanup that must always run. Avoid bare except: because it hides real bugs like NameError typos or Ctrl+C interrupts—catch specific exceptions like ValueError or FileNotFoundError."
+      },
+      {
+        "heading": "File Paths and UTF-8 Encoding",
+        "body": "Use pathlib.Path (e.g. Path(\"data\") / \"orders.csv\") so paths work identically on Windows, macOS, and Linux without backslash escaping issues. Pass encoding=\"utf-8\" explicitly on Windows so rupee symbols or accented names never raise UnicodeDecodeError."
+      }
+    ],
+    "example": {
+      "title": "Safely Summing Revenue from a Messy CSV",
+      "scenario": "A CSV has 3 rows, one of which has invalid text 'unknown' in amount.",
+      "input": "order_id,amount\n1,500\n2,unknown\n3,750",
+      "steps": [
+        "Open with with open(\"orders.csv\", \"r\", encoding=\"utf-8\", newline=\"\") as f:",
+        "Iterate rows via csv.DictReader(f).",
+        "Inside try: total += float(row[\"amount\"]) except ValueError: bad_rows.append(row[\"order_id\"])."
+      ],
+      "result": "Script completes cleanly with total = 1250.0 and bad_rows = ['2'] logged for inspection."
+    },
+    "commonMistake": "Writing a bare except: block that swallows every error silently (including typos and missing files), or parsing CSV lines with .split(\",\") instead of the csv module.",
+    "keyTakeaways": [
+      "Always use with open(..., encoding=\"utf-8\") so files close automatically.",
+      "Use csv.DictReader rather than .split(\",\") to handle quoted commas safely.",
+      "Catch specific exceptions (ValueError, FileNotFoundError), never bare except:.",
+      "Use pathlib.Path for cross-platform file paths."
+    ]
+  },
+  {
+    "day": 34,
+    "summary": "Week 5 Boss Review reinforces core Python fluency: variables and types, choosing between lists/tuples/dicts/sets, loops and comprehensions, clean return functions, safe CSV handling, and specific try/except error management.",
+    "sections": [
+      {
+        "heading": "Data Structures and Control Flow",
+        "body": "Pick lists when order and mutability matter, tuples for fixed immutable pairs, dictionaries for fast key-value lookups (.get() to avoid KeyError), and sets for deduplication. Pair them with 4-space indented if/elif/else, range/enumerate, and concise list comprehensions."
+      },
+      {
+        "heading": "Functions, Scope, and Reusability",
+        "body": "Write focused functions with def, docstrings, default parameters, and explicit return values (never print() in place of return). Keep shared logic in modules to stay DRY."
+      },
+      {
+        "heading": "Files, CSVs, and Error Tracebacks",
+        "body": "Read tracebacks from the bottom line up (exception type + message, then the line number above it). Use with open(), csv.DictReader, pathlib.Path, and specific except ValueError / FileNotFoundError blocks."
+      }
+    ],
+    "example": {
+      "title": "Week 5 Python Debugging Check",
+      "scenario": "Spot and fix two classic beginner bugs in 4 lines of Python.",
+      "input": "def add_tax(p): print(p * 1.18)\ntotal = add_tax(100) + 50",
+      "steps": [
+        "Notice TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'.",
+        "Reason: add_tax used print() instead of return, so it returned None.",
+        "Fix: change print(p * 1.18) to return p * 1.18."
+      ],
+      "result": "add_tax(100) + 50 cleanly evaluates to 168.0."
+    },
+    "commonMistake": "Confusing = vs ==, mutating a list while looping over it, using print instead of return, or writing bare except: blocks.",
+    "keyTakeaways": [
+      "input() always returns str; cast with int() or float().",
+      "Use dict.get(key, default) and set() for safe lookups and uniqueness.",
+      "Always return values from calculation functions.",
+      "Catch specific exception classes (e.g. ValueError) rather than bare except:."
+    ]
+  },
+  {
+    "day": 35,
+    "summary": "Week 5's project builds a reusable Python Data Toolkit CLI/script—a lightweight utility using only Python's standard library that inspects any CSV file in seconds and writes a clean summary report.",
+    "sections": [
+      {
+        "heading": "Designing a Reusable Standard-Library Toolkit",
+        "body": "Before relying on heavy frameworks, Python's built-in csv, pathlib, statistics, and collections modules can inspect any CSV cleanly. Structure your script into focused functions: load_csv(path), summarize_columns(rows), infer_types(values), and write_report(summary, out_path)."
+      },
+      {
+        "heading": "Profiling Columns, Missing Values, and Categories",
+        "body": "For every column, inspect non-empty values vs. missing blanks (\"\", \"NA\", \"null\"). Attempt float() parsing inside try/except ValueError to distinguish numeric columns (computing count, min, max, mean, median) from categorical text columns (reporting unique count and top 3 most frequent values via collections.Counter)."
+      },
+      {
+        "heading": "Saving report.txt and Writing a Clear README",
+        "body": "Handle bad file paths gracefully with try/except FileNotFoundError, write a formatted summary to report.txt with encoding=\"utf-8\", and document exact run instructions, sample output, and limitations in a concise README.md."
+      }
+    ],
+    "example": {
+      "title": "Sample Output of the Python Data Toolkit",
+      "scenario": "Running python toolkit.py on a 500-row orders CSV.",
+      "input": "orders.csv (500 rows, 4 columns: order_id, city, amount, status)",
+      "steps": [
+        "Shape reported: 500 rows × 4 columns.",
+        "Missing count: city has 4 blanks; amount has 2 blanks.",
+        "Numeric summary for amount: min=120, max=14500, mean=1340.50, median=890.00.",
+        "Top categories for city: Hyderabad (180), Pune (120), Kochi (95)."
+      ],
+      "result": "Saved full audit summary to report.txt in under 0.1 seconds."
+    },
+    "commonMistake": "Letting one blank cell or 'N/A' string crash the entire numeric profiler instead of filtering missing tokens and handling ValueError cleanly.",
+    "keyTakeaways": [
+      "Separate loading, profiling, and report writing into clean functions.",
+      "Use csv.DictReader with encoding=\"utf-8\" and handle FileNotFoundError.",
+      "Check both mean and median for numeric columns and top categories for text columns.",
+      "Always pair a reusable script with a clear README showing how to run it."
+    ]
+  }
+]

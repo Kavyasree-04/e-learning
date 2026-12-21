@@ -24,7 +24,10 @@ function isLoopbackHost(hostname: string): boolean {
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
 }
 
-export function isTrustedOrigin(originHeader: string | null): boolean {
+export function isTrustedOrigin(
+  originHeader: string | null,
+  requestHostHeader?: string | null,
+): boolean {
   if (!originHeader) return false;
   const requestOrigin = parseOrigin(originHeader);
   if (!requestOrigin) return false;
@@ -51,6 +54,23 @@ export function isTrustedOrigin(originHeader: string | null): boolean {
     const deploymentOrigin = parseOrigin(`https://${process.env.VERCEL_URL}`);
     if (deploymentOrigin?.hostname.endsWith(".vercel.app")) {
       allowedOrigins.add(deploymentOrigin.origin);
+    }
+  }
+
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    const prodOrigin = parseOrigin(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+    if (prodOrigin) {
+      allowedOrigins.add(prodOrigin.origin);
+    }
+  }
+
+  if (requestHostHeader) {
+    const cleanHost = requestHostHeader.split(",")[0]?.trim();
+    if (cleanHost && requestOrigin.host === cleanHost) {
+      const loopback = isLoopbackHost(requestOrigin.hostname);
+      if (requestOrigin.protocol === "https:" || loopback) {
+        return true;
+      }
     }
   }
 

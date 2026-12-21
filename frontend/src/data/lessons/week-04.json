@@ -1,0 +1,274 @@
+[
+  {
+    "day": 22,
+    "summary": "Real SQL analysis often requires reshaping raw values on the fly—segmenting customers into Bronze/Silver/Gold tiers with CASE, rescuing NULLs with COALESCE, tidying text with string functions, and bucketing timestamps by month or weekday.",
+    "sections": [
+      {
+        "heading": "Conditional Logic with CASE WHEN",
+        "body": "CASE WHEN works like an IF/ELSE ladder inside SELECT or GROUP BY: CASE WHEN spend >= 50000 THEN 'Gold' WHEN spend >= 15000 THEN 'Silver' ELSE 'Bronze' END AS tier. Conditions are evaluated strictly from top to bottom and stop at the first match! Put your strictest or highest thresholds first—if you put spend >= 15000 before spend >= 50000, nobody ever reaches Gold."
+      },
+      {
+        "heading": "Safe Fallbacks with COALESCE and String Cleanup",
+        "body": "COALESCE(discount, 0) returns the first non-null value in its argument list, turning missing numbers into 0 or NULL cities into 'Unknown'. For messy text, use TRIM(city), UPPER/LOWER for case normalization, SUBSTR(code, 1, 3) to slice prefixes, and CONCAT(first_name, ' ', last_name) (or || in PostgreSQL) to join fields cleanly."
+      },
+      {
+        "heading": "Date Truncation, Extraction, and Differences",
+        "body": "Daily timestamps are too granular for executive summaries. Use DATE_TRUNC('month', order_date) in PostgreSQL to snap every May timestamp to 2026-05-01 for clean chronological grouping, or EXTRACT(DOW FROM order_date) / EXTRACT(MONTH FROM order_date) to inspect weekday vs. weekend traffic. Subtracting two dates (delivered_at - ordered_at) gives delivery duration directly."
+      },
+      {
+        "heading": "Grouping by a Derived Expression",
+        "body": "You can group directly by a CASE label or DATE_TRUNC('month', order_date) in GROUP BY (or compute it in a CTE first so you only write the logic once). That lets you count how many Bronze, Silver, and Gold customers exist or track monthly revenue trends cleanly."
+      }
+    ],
+    "example": {
+      "title": "Tiering Customers and Grouping by Month",
+      "scenario": "Assign each order to Small (<1000), Medium (1000–4999), or Large (>=5000) and summarize by month.",
+      "input": "Order 1: 2026-05-04, Rs 6200\nOrder 2: 2026-05-19, Rs 1800\nOrder 3: 2026-05-25, NULL discount",
+      "steps": [
+        "Order thresholds highest-first: CASE WHEN amount >= 5000 THEN 'Large' WHEN amount >= 1000 THEN 'Medium' ELSE 'Small' END.",
+        "Truncate dates to month start: DATE_TRUNC('month', order_date)::date -> 2026-05-01.",
+        "Handle missing discount safely: COALESCE(discount, 0) so net = amount - COALESCE(discount, 0) doesn't turn NULL."
+      ],
+      "result": "Order 1 -> Large, Order 2 -> Medium, and net amount never turns NULL when discount is missing."
+    },
+    "commonMistake": "Ordering CASE WHEN conditions from smallest to largest (e.g., WHEN amount >= 1000 THEN 'Medium' WHEN amount >= 5000 THEN 'Large'), causing 8000 to match '>= 1000' and never reach 'Large'.",
+    "keyTakeaways": [
+      "CASE evaluates top-to-bottom and exits on the first TRUE branch.",
+      "COALESCE(val, fallback) protects math and labels from NULLs.",
+      "DATE_TRUNC('month', ts) keeps chronological order across years.",
+      "EXTRACT pulls parts like weekday or hour; date subtraction measures duration."
+    ]
+  },
+  {
+    "day": 23,
+    "summary": "Deeply nested subqueries turn SQL into an unreadable maze. Common Table Expressions (CTEs) using WITH let you name each logical step clearly from top to bottom, making complex queries easy to read, debug, and share.",
+    "sections": [
+      {
+        "heading": "Why WITH (CTEs) Beat Nested Subqueries",
+        "body": "A Common Table Expression starts with WITH step_name AS (SELECT ...) before your main SELECT. Instead of reading nested subqueries inside-out from row 40 back up to row 1, CTEs read top-to-bottom like a recipe: Step 1 cleans orders, Step 2 totals spend per customer, Step 3 ranks or filters those totals."
+      },
+      {
+        "heading": "Chaining Multiple CTEs and Reuse",
+        "body": "You write WITH once and separate subsequent CTEs with commas: WITH clean_orders AS (...), customer_totals AS (SELECT ... FROM clean_orders ...) SELECT ... FROM customer_totals. A CTE exists only for that single query execution (unlike a permanent table or temporary table), and later CTEs or the final SELECT can reference earlier CTEs multiple times."
+      },
+      {
+        "heading": "CTEs vs. Subqueries vs. Temporary Tables",
+        "body": "Use a quick subquery for a tiny single-value check (WHERE amount > (SELECT AVG(amount) ...)). Use CTEs for multi-step readable analytical queries. Use a temporary table (CREATE TEMP TABLE) when you need to index an intermediate dataset or reuse it across many separate queries in one session."
+      },
+      {
+        "heading": "Naming Conventions and Recursive Awareness",
+        "body": "Name CTEs after what one row represents—such as completed_orders, monthly_user_spend, or top_decile_buyers—rather than temp1 or cte2. SQL also supports recursive CTEs (WITH RECURSIVE) for walking org charts or generating continuous calendar date series when days have zero sales."
+      }
+    ],
+    "example": {
+      "title": "Refactoring a Nested Top-10% Customer Query into 3 CTEs",
+      "scenario": "Find what share of total revenue comes from the top 10% highest-spending customers.",
+      "input": "orders(order_id, customer_id, amount, status)",
+      "steps": [
+        "CTE 1 (completed_orders): Filter WHERE status = 'Completed'.",
+        "CTE 2 (customer_spend): Sum amount per customer_id from completed_orders.",
+        "CTE 3 (ranked_customers): Bucket customers into 10 groups with NTILE(10) OVER (ORDER BY spend DESC) and compute SUM(CASE WHEN bucket = 1 THEN spend ELSE 0 END) * 100.0 / SUM(spend)."
+      ],
+      "result": "Clean 3-step pipeline showing e.g. Top 10% customers drive 46% of total revenue—readable by any teammate in 10 seconds."
+    },
+    "commonMistake": "Writing a second WITH keyword before the second CTE (WITH a AS (...), WITH b AS (...))—only one WITH keyword goes at the top, separated by commas!",
+    "keyTakeaways": [
+      "CTEs turn inside-out nested subqueries into top-to-bottom readable steps.",
+      "Write WITH once at the top and separate multiple CTEs with commas.",
+      "CTEs are scoped to a single query statement, not saved permanently.",
+      "Use descriptive names like clean_orders or customer_totals."
+    ]
+  },
+  {
+    "day": 24,
+    "summary": "GROUP BY collapses rows into one summary row per group, losing individual details. Window functions compute rankings, group totals, and shares OVER a partition while keeping every original row intact.",
+    "sections": [
+      {
+        "heading": "Window Functions vs. GROUP BY",
+        "body": "A window function looks like fn() OVER (PARTITION BY col ORDER BY col2). Unlike GROUP BY, which shrinks 100 rows down to 5 categories, OVER() keeps all 100 rows and attaches a group-level calculation—like category rank or share of category revenue—right beside each row."
+      },
+      {
+        "heading": "ROW_NUMBER, RANK, and DENSE_RANK",
+        "body": "All three assign ranks based on ORDER BY inside OVER(), but they differ on ties! Suppose two products tie at Rs 500 and the next is Rs 400: ROW_NUMBER() gives 1, 2, 3 (arbitrary tie break); RANK() gives 1, 1, 3 (skips 2); DENSE_RANK() gives 1, 1, 2 (never skips rank numbers)."
+      },
+      {
+        "heading": "Top-N Per Group with PARTITION BY + CTE",
+        "body": "To find the top 3 products inside EACH category, add PARTITION BY category inside OVER(): DENSE_RANK() OVER (PARTITION BY category ORDER BY revenue DESC) AS rnk. Because window functions execute AFTER WHERE, you cannot write WHERE rnk <= 3 in the same query—wrap the ranking step in a CTE first, then filter WHERE rnk <= 3 in the outer SELECT!"
+      },
+      {
+        "heading": "NTILE and Percent of Total",
+        "body": "NTILE(4) OVER (ORDER BY spend DESC) splits rows into 4 roughly equal quartiles (or NTILE(10) for deciles). Meanwhile, amount * 100.0 / SUM(amount) OVER () computes each row's share of the grand total, and SUM(amount) OVER (PARTITION BY category) computes share within its category."
+      }
+    ],
+    "example": {
+      "title": "Finding the Top 2 Products in Every Category",
+      "scenario": "Electronics has 3 products and Books has 2 products; return the top 2 in each category.",
+      "input": "Electronics: Phone (900), Watch (700), Cable (100)\nBooks: SQL Guide (400), Stats 101 (400)",
+      "steps": [
+        "In CTE ranked_products, compute DENSE_RANK() OVER (PARTITION BY category ORDER BY revenue DESC) AS rnk.",
+        "Electronics gets Phone=1, Watch=2, Cable=3; Books gets SQL Guide=1, Stats 101=1.",
+        "In the outer SELECT, filter WHERE rnk <= 2."
+      ],
+      "result": "Returns Phone, Watch, SQL Guide, and Stats 101—cleanly keeping both tied #1 books."
+    },
+    "commonMistake": "Writing WHERE ROW_NUMBER() OVER (...) <= 3 directly in the same SELECT block, which fails because SQL evaluates WHERE before window functions.",
+    "keyTakeaways": [
+      "OVER() computes across rows without collapsing them like GROUP BY.",
+      "ROW_NUMBER = unique 1,2,3; RANK = 1,1,3 (gaps); DENSE_RANK = 1,1,2 (no gaps).",
+      "PARTITION BY resets the window calculation independently for each group.",
+      "Always filter window results in an outer query or CTE (never directly in WHERE)."
+    ]
+  },
+  {
+    "day": 25,
+    "summary": "Comparing today to yesterday, computing cumulative running revenue, and smoothing noisy daily swings with moving averages are effortless with window functions like LAG, LEAD, and frame-bounded SUM/AVG.",
+    "sections": [
+      {
+        "heading": "LAG and LEAD for Period-Over-Period Growth",
+        "body": "LAG(revenue, 1) OVER (ORDER BY month) peeks 1 row backward to fetch the previous month's revenue without a messy self-join! Similarly, LEAD(revenue, 1) peeks 1 row forward. Once you have prev_month = LAG(revenue) OVER (ORDER BY month), Month-over-Month % change is simply (revenue - prev_month) * 100.0 / NULLIF(prev_month, 0)."
+      },
+      {
+        "heading": "Running Totals with SUM OVER ORDER BY",
+        "body": "Adding ORDER BY inside SUM(revenue) OVER (ORDER BY order_date) turns a grand total into a cumulative running total—adding Day 1, Day 1+2, Day 1+2+3, and so on. Add PARTITION BY year (or customer_id) to reset the running total cleanly at the start of every year or customer."
+      },
+      {
+        "heading": "Moving Averages with Window Frames",
+        "body": "Daily order lines often zig-zag wildly between weekdays and weekends. Smooth the trend with a 7-day rolling average: AVG(revenue) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW). Using ROWS BETWEEN counts exact physical rows (today + 6 prior days)."
+      },
+      {
+        "heading": "FIRST_VALUE and Avoiding Missing ORDER BY",
+        "body": "FIRST_VALUE(order_date) OVER (PARTITION BY customer_id ORDER BY order_date) grabs each customer's signup/first-purchase date onto every order row. Never forget ORDER BY inside LAG, LEAD, or running sums—without it, 'previous row' or 'cumulative up to now' has no defined sequence!"
+      }
+    ],
+    "example": {
+      "title": "Computing Month-over-Month Growth and Cumulative Revenue",
+      "scenario": "Track monthly revenue, prior month revenue, MoM % change, and cumulative YTD total.",
+      "input": "Jan: 1000 | Feb: 1250 | Mar: 1000",
+      "steps": [
+        "LAG(rev) OVER (ORDER BY month) gives: Jan -> NULL, Feb -> 1000, Mar -> 1250.",
+        "MoM % = (rev - prev) * 100.0 / prev gives: Jan -> NULL, Feb -> +25.0%, Mar -> -20.0%.",
+        "SUM(rev) OVER (ORDER BY month) gives running totals: Jan -> 1000, Feb -> 2250, Mar -> 3250."
+      ],
+      "result": "One clean SELECT query returns raw revenue, prior month comparison, % growth, and cumulative total side-by-side."
+    },
+    "commonMistake": "Omitting ORDER BY inside OVER() for LAG/LEAD or forgetting NULLIF(prev_val, 0) when calculating percentage growth (causing divide-by-zero errors).",
+    "keyTakeaways": [
+      "LAG looks backward; LEAD looks forward without needing a self-join.",
+      "SUM(x) OVER (ORDER BY dt) computes a cumulative running total.",
+      "ROWS BETWEEN 6 PRECEDING AND CURRENT ROW computes a 7-row rolling average.",
+      "Use NULLIF(prev, 0) to guard percentage-change denominators."
+    ]
+  },
+  {
+    "day": 26,
+    "summary": "A correct SQL query that takes 40 seconds frustrates every dashboard user. Understanding how B-tree indexes work, reading EXPLAIN plans, and avoiding index-breaking traps keeps reports fast at scale.",
+    "sections": [
+      {
+        "heading": "How an Index Works (The Book Index Intuition)",
+        "body": "Without an index, a database performs a Sequential Scan (reading every single row from page 1 to page 1,000,000 to find customer_id = 42). A B-tree index works like the index at the back of a textbook: it keeps sorted key pointers so the database jumps straight to the matching rows in milliseconds instead of scanning the entire table."
+      },
+      {
+        "heading": "Inspecting Query Plans with EXPLAIN",
+        "body": "Prepending EXPLAIN (or EXPLAIN ANALYZE in PostgreSQL) before a query shows the database's execution plan—whether it chose a fast Index Scan or a slow Seq Scan, how join steps execute, and where time is actually spent. Always measure with EXPLAIN rather than guessing why a query is slow."
+      },
+      {
+        "heading": "Five Practical Query Speedups",
+        "body": "1) Select only needed columns instead of SELECT *. 2) Filter early in WHERE before joining or aggregating huge tables. 3) Avoid wrapping indexed columns in functions inside WHERE—for instance, WHERE order_date >= '2026-05-01' AND order_date < '2026-06-01' uses an index, whereas WHERE EXTRACT(YEAR FROM order_date) = 2026 forces a full scan! 4) Use UNION ALL instead of UNION when duplicates aren't possible. 5) Apply LIMIT during exploration."
+      },
+      {
+        "heading": "Why Not Index Every Column?",
+        "body": "Indexes speed up SELECT reads, but every INSERT, UPDATE, or DELETE has to update those indexes too—and each index consumes extra storage. Index only columns frequently used in WHERE filters, JOIN keys (Foreign Keys), and ORDER BY sorting."
+      }
+    ],
+    "example": {
+      "title": "Making a Date Filter Use an Index",
+      "scenario": "A 40-second dashboard query filters orders from May 2026 using a function on an indexed order_date column.",
+      "input": "Slow: WHERE DATE_TRUNC('month', order_date) = '2026-05-01'\nFast: WHERE order_date >= '2026-05-01' AND order_date < '2026-06-01'",
+      "steps": [
+        "Run EXPLAIN on the slow query: it shows a full Seq Scan because DATE_TRUNC transforms every row before comparing.",
+        "Rewrite as a sargable date range (>= start AND < next_month_start) with no function around order_date.",
+        "Re-run EXPLAIN: the database now uses an Index Range Scan and finishes in milliseconds."
+      ],
+      "result": "Identical results with 50x faster execution simply by keeping the indexed column unwrapped."
+    },
+    "commonMistake": "Wrapping an indexed column inside a function in WHERE (like WHERE LOWER(email) = ... or YEAR(order_date) = 2026), which forces a slow full-table scan.",
+    "keyTakeaways": [
+      "Indexes act like a book index so lookups skip full-table scans.",
+      "Use EXPLAIN / EXPLAIN ANALYZE to see actual scan and join plans.",
+      "Keep indexed columns unwrapped in WHERE (use date ranges instead of EXTRACT/DATE_TRUNC).",
+      "Index only key join/filter columns—over-indexing slows down writes and wastes space."
+    ]
+  },
+  {
+    "day": 27,
+    "summary": "Week 4 Boss Review pulls together advanced SQL: conditional CASE ladders, date/string transformations, multi-step CTE pipelines, ranking and time-series window functions, and index-friendly query design.",
+    "sections": [
+      {
+        "heading": "Transforming & Structuring Queries",
+        "body": "Use CASE WHEN (ordered top-down from strictest condition) to segment customers or orders, COALESCE to guard against NULLs, DATE_TRUNC for clean monthly buckets, and WITH CTEs to turn tangled subqueries into clear step-by-step pipelines."
+      },
+      {
+        "heading": "Mastering Window Functions",
+        "body": "Remember how ROW_NUMBER, RANK, and DENSE_RANK handle ties, how PARTITION BY resets rankings or totals per category, and how LAG/LEAD plus SUM(...) OVER (ORDER BY ...) compute MoM growth and running totals—filtering window columns in an outer query or CTE."
+      },
+      {
+        "heading": "Writing Fast Production SQL",
+        "body": "Inspect slow queries with EXPLAIN, select only needed columns, filter early, avoid wrapping indexed columns in functions inside WHERE, and keep indexes focused on high-value filter and join keys."
+      }
+    ],
+    "example": {
+      "title": "Week 4 Advanced SQL Pattern Review",
+      "scenario": "Combine CTE + Window Ranking + MoM Growth safely.",
+      "input": "WITH monthly AS (SELECT DATE_TRUNC('month', dt) m, SUM(amt) rev FROM orders GROUP BY 1)",
+      "steps": [
+        "Step 1 (monthly CTE): aggregates revenue by month.",
+        "Step 2: uses LAG(rev) OVER (ORDER BY m) for prior-month baseline.",
+        "Step 3: uses NULLIF(LAG(...), 0) to prevent divide-by-zero in growth %."
+      ],
+      "result": "Clean, fast, readable analytical SQL."
+    },
+    "commonMistake": "Filtering window functions directly inside WHERE or forgetting ORDER BY inside LAG/running-total windows.",
+    "keyTakeaways": [
+      "Put highest-priority CASE WHEN rules first.",
+      "Filter window results via a CTE, never directly in WHERE.",
+      "Use LAG/LEAD + ORDER BY for period comparisons.",
+      "Avoid wrapping indexed WHERE columns in functions."
+    ]
+  },
+  {
+    "day": 28,
+    "summary": "Your Week 4 SQL capstone builds a Monthly Cohort Retention Report from scratch—measuring whether customers acquired in January keep returning in Months 1, 2, and 3 compared with newer cohorts.",
+    "sections": [
+      {
+        "heading": "What a Cohort Retention Table Measures",
+        "body": "Overall active user counts can look healthy while new signups quietly churn after one purchase. A cohort groups users by the month of their very first purchase (cohort_month = MIN(order_month)) and tracks what percentage of that cohort returns in Month 0 (100%), Month 1, Month 2, and beyond."
+      },
+      {
+        "heading": "Building Cohort Retention in 4 Clean CTEs",
+        "body": "Step 1 (user_orders): distinct (customer_id, DATE_TRUNC('month', order_date) AS order_month) for completed orders. Step 2 (cohorts): MIN(order_month) per customer_id as cohort_month. Step 3 (cohort_activity): join them and calculate month_number = months between cohort_month and order_month (0, 1, 2...). Step 4: count distinct active customers per (cohort_month, month_number) and divide by Month 0 cohort size."
+      },
+      {
+        "heading": "Interpreting Retention Curves",
+        "body": "Month 0 is always 100%. The steepest drop almost always occurs between Month 0 and Month 1. Comparing cohorts vertically (e.g., Jan Month 1 = 32% vs. Apr Month 1 = 19%) immediately tells leadership whether product experience or marketing quality is improving or getting worse."
+      }
+    ],
+    "example": {
+      "title": "Calculating Cohort Retention Percentages",
+      "scenario": "100 customers first purchased in Jan 2026. 30 of them ordered again in Feb 2026 and 20 in Mar 2026.",
+      "input": "Cohort Jan-2026: Month 0 = 100 | Month 1 (Feb) = 30 | Month 2 (Mar) = 20",
+      "steps": [
+        "Compute Month 0 size using MAX(...) or FIRST_VALUE / cohort_sizes CTE = 100.",
+        "Divide each month's active count by Month 0 size: 30 * 100.0 / 100 = 30.0% in Month 1.",
+        "20 * 100.0 / 100 = 20.0% in Month 2."
+      ],
+      "result": "Jan-2026 cohort row: M0=100%, M1=30%, M2=20%—ready to compare side-by-side with Feb-2026 and Mar-2026 cohorts."
+    },
+    "commonMistake": "Using total order counts instead of COUNT(DISTINCT customer_id) in each cohort month—which lets one heavy buyer ordering 5 times push retention above 100%!",
+    "keyTakeaways": [
+      "Define each customer's cohort_month using MIN(order_date) truncated to month.",
+      "Always count DISTINCT customer_id per (cohort_month, month_number) so retention stays <= 100%.",
+      "Divide by the cohort's Month 0 size to express retention as a percentage.",
+      "Compare Month 1 retention across cohorts to see if new customer stickiness is improving."
+    ]
+  }
+]

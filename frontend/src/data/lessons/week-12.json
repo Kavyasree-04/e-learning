@@ -1,0 +1,271 @@
+[
+  {
+    "day": 78,
+    "summary": "Machine Learning (ML) teaches computers to learn patterns from historical examples rather than hard-coding every rule by hand. Knowing when to use supervised regression vs. classification—and when a simple SQL rule beats ML—is key.",
+    "sections": [
+      {
+        "heading": "Supervised vs. Unsupervised Learning",
+        "body": "In Supervised Learning, historical data has a known target answer (y) you want to predict from input features (X): predict a continuous number like house price (Regression) or a category like churned Yes/No (Classification). In Unsupervised Learning, there is no target label—the algorithm discovers hidden groups or structure on its own, such as customer clustering (k-means)."
+      },
+      {
+        "heading": "Train, Validation, and Test Sets",
+        "body": "Never judge a model on the exact data it trained on! Split data into a Training set (to learn patterns), a Validation set or Cross-Validation (to tune model choices), and a strictly untouched Test set (used ONCE at the end to measure real-world performance on unseen data)."
+      },
+      {
+        "heading": "Overfitting vs. Underfitting (Bias–Variance Tradeoff)",
+        "body": "An underfitting model (too simple, high bias) misses real patterns and scores poorly on BOTH training and test data. An overfitting model (too complex, high variance) memorizes random noise—scoring 99% on training data yet failing badly on unseen test data! Aim for the sweet spot where training and validation errors are both low and close together."
+      },
+      {
+        "heading": "When NOT to Use Machine Learning",
+        "body": "If a 3-line business rule solves the problem cleanly—like 'Flag orders > Rs 50,000 from unverified accounts' or 'Send reminder 7 days after trial'—skip ML! ML shines only when dozens of subtle interacting signals outperform simple rules and you have enough clean historical labels to learn from."
+      }
+    ],
+    "example": {
+      "title": "Diagnosing Overfitting vs. Underfitting from Error Scores",
+      "scenario": "You compare three models predicting customer churn on Train vs. Validation sets.",
+      "input": "Model A: Train Acc = 62%, Val Acc = 61%\nModel B: Train Acc = 86%, Val Acc = 84%\nModel C: Train Acc = 99%, Val Acc = 65%",
+      "steps": [
+        "Model A scores poorly on both -> Underfitting (too simple; needs better features or slightly richer model).",
+        "Model C scores 99% on Train yet crashes to 65% on Val -> Severe Overfitting (memorized training noise!).",
+        "Model B achieves strong, consistent scores on both (86% / 84%) -> Best generalization."
+      ],
+      "result": "Choose Model B (never Model C!) before running final evaluation on the held-out Test set."
+    },
+    "commonMistake": "Using ML for simple threshold rules, or evaluating accuracy on the training set (or touching the test set repeatedly while tuning).",
+    "keyTakeaways": [
+      "Supervised = has target y (Regression = number, Classification = category); Unsupervised = no target.",
+      "Keep the Test set untouched until final evaluation; tune with Validation / Cross-Validation.",
+      "Overfitting = high train score, low test score; Underfitting = poor on both.",
+      "Prefer simple transparent rules whenever ML adds complexity without clear lift."
+    ]
+  },
+  {
+    "day": 79,
+    "summary": "Linear regression fits a straight-line relationship between input features and a continuous number—helping analysts predict prices or demand while interpreting every feature's coefficient directly.",
+    "sections": [
+      {
+        "heading": "Line Fit, Intercept, Coefficients, and Least Squares",
+        "body": "Simple linear regression models y = b0 + b1*x, choosing intercept b0 and slope b1 by Ordinary Least Squares (OLS)—minimizing the sum of squared residuals (actual - predicted)^2. In multiple regression (price = b0 + b1*sqft + b2*bedrooms), each coefficient shows how much y changes for a 1-unit rise in that feature while holding other features constant."
+      },
+      {
+        "heading": "R-Squared, Residuals, and Core Assumptions",
+        "body": "R-squared (0 to 1) tells you what fraction of variance in y your features explain (R² = 0.78 means 78% of variation is explained). Always plot residuals (actual - predicted) against predicted values: clean residuals look like random cloud noise around 0, whereas a curved U-shape warns that the true relationship is non-linear and needs polynomial/tree features or log transforms."
+      },
+      {
+        "heading": "Categorical Encoding and scikit-learn Workflow",
+        "body": "Linear regression requires numeric inputs—encode unordered categories like City using one-hot encoding (pd.get_dummies(..., drop_first=True) or OneHotEncoder). In scikit-learn, follow the consistent API: model = LinearRegression(); model.fit(X_train, y_train); preds = model.predict(X_test), and check RMSE/MAE in original units."
+      },
+      {
+        "heading": "Danger of Extrapolation",
+        "body": "If your training flats range from 500 to 2,500 sq ft, never trust the model's prediction on a 15,000 sq ft palace—real relationships often bend outside the observed training range."
+      }
+    ],
+    "example": {
+      "title": "Predicting Flat Price with Multiple Linear Regression",
+      "scenario": "A fitted model gives: price_lakhs = 12.0 + 0.06 * sqft + 8.5 * is_metro_near.",
+      "input": "Flat: 1,000 sqft, near metro (is_metro_near = 1)",
+      "steps": [
+        "Plug values in: 12.0 + (0.06 × 1000) + (8.5 × 1) = 12.0 + 60.0 + 8.5 = Rs 80.5 Lakhs.",
+        "Interpret coefficients: Each extra 100 sqft adds ~Rs 6L; being near a metro adds ~Rs 8.5L holding size constant.",
+        "If actual sale price was Rs 84.0L, residual = 84.0 - 80.5 = +Rs 3.5L."
+      ],
+      "result": "Transparent, interpretable baseline model with Rs 80.5L prediction."
+    },
+    "commonMistake": "Feeding unencoded text strings or raw integer IDs (like neighborhood code 1, 2, 3) into LinearRegression, or extrapolating far past training min/max values.",
+    "keyTakeaways": [
+      "Least squares minimizes sum of squared residuals (actual - predicted)^2.",
+      "Interpret each coefficient as effect per 1-unit feature change holding others constant.",
+      "Check residual plots for curves and evaluate MAE/RMSE alongside R² on the test set.",
+      "One-hot encode nominal categories and never extrapolate wildly beyond training data."
+    ]
+  },
+  {
+    "day": 80,
+    "summary": "Logistic regression predicts probabilities between 0 and 1 for Yes/No outcomes like customer churn. Choosing the right probability threshold and reading a confusion matrix aligns predictions with real business costs.",
+    "sections": [
+      {
+        "heading": "Probabilities and the Sigmoid Curve",
+        "body": "Linear regression can shoot past 1 or drop below 0—useless for probabilities! Logistic regression passes a linear weighted sum through the S-shaped Sigmoid function, squashing every output cleanly between 0 and 1 so it predicts P(churn = 1 | features)."
+      },
+      {
+        "heading": "Preprocessing: One-Hot Encoding & Feature Scaling",
+        "body": "Like linear regression, logistic regression needs categorical variables one-hot encoded—and numeric features scaled (StandardScaler, fit ONLY on X_train!) so regularized coefficients converge cleanly and large-scale numbers like Salary don't dwarf Tenure."
+      },
+      {
+        "heading": "Confusion Matrix & Choosing Smart Thresholds",
+        "body": "Predictions come out as probabilities (e.g., 0.32 or 0.78). Turning probabilities into Yes/No flags requires a threshold—default is 0.50, but you should adjust it! If calling a churning customer costs Rs 20 and saving them retains Rs 2,000, lowering the threshold to 0.25 catches far more true churners even if you make extra calls. A 2×2 Confusion Matrix counts True Positives (TP), False Positives (FP), True Negatives (TN), and False Negatives (FN)."
+      },
+      {
+        "heading": "Class Imbalance Trap",
+        "body": "When only 2% of transactions are fraud (98% normal), a dumb model predicting 'Not Fraud' for everyone gets 98% accuracy while catching ZERO fraud! Handle imbalance with class_weight='balanced', threshold tuning, and precision/recall/AUC metrics instead of raw accuracy."
+      }
+    ],
+    "example": {
+      "title": "Adjusting Decision Threshold for Churn Retention",
+      "scenario": "A churn model predicts P(churn) = 0.38 for Priya and 0.65 for Rohan. Retention coupon costs Rs 100; saving a churner saves Rs 1,500.",
+      "input": "Default threshold = 0.50 -> flags Rohan (0.65), skips Priya (0.38)\nTuned threshold = 0.30 -> flags BOTH Rohan and Priya",
+      "steps": [
+        "At 0.50, Priya (38% churn risk!) is missed—losing expected 0.38 × 1500 = Rs 570 value to save a Rs 100 coupon!",
+        "Lowering threshold to 0.30 flags Priya -> expected gain (+Rs 570) outweighs Rs 100 cost.",
+        "Build confusion matrix at 0.30 vs. 0.50 on validation set to verify total net profit."
+      ],
+      "result": "Business-driven threshold tuning captures high-ROI saves instead of blindly trusting 0.50."
+    },
+    "commonMistake": "Using the default 0.50 probability cutoff blindly on imbalanced datasets—missing almost every positive case when positives are only 5–10% of data.",
+    "keyTakeaways": [
+      "Logistic regression outputs calibrated probabilities via the sigmoid function (0 to 1).",
+      "Always fit StandardScaler and encoders on X_train ONLY, then transform X_test.",
+      "Use the 2×2 Confusion Matrix (TP, FP, TN, FN) to inspect error tradeoffs.",
+      "Tune probability thresholds based on business False Positive vs. False Negative costs."
+    ]
+  },
+  {
+    "day": 81,
+    "summary": "Decision trees and random forests handle non-linear rules and interactions naturally without scaling. Paired with precision, recall, F1, ROC-AUC, and cross-validation, you can compare competing models rigorously.",
+    "sections": [
+      {
+        "heading": "Decision Trees, Depth, and Random Forests",
+        "body": "A Decision Tree learns intuitive if-else splits (e.g., 'tenure < 3 months? -> yes -> support_tickets >= 2?'). Leaving max_depth unlimited lets a tree memorize single rows (severe overfitting!), so tune max_depth or min_samples_leaf. A Random Forest averages dozens/hundreds of trees trained on random bootstrap samples and feature subsets—dramatically reducing overfitting while giving useful Feature Importance rankings."
+      },
+      {
+        "heading": "Precision, Recall, F1, and ROC-AUC",
+        "body": "On imbalanced datasets, raw Accuracy lies—use the confusion matrix metrics instead: Precision = TP / (TP + FP) ('When the model predicts Positive, how often is it right?'); Recall = TP / (TP + FN) ('Out of all actual Positives, how many did we catch?'); F1-score is the harmonic mean balancing Precision and Recall. ROC-AUC (0.5 random to 1.0 perfect) measures how well predicted probabilities rank positives above negatives across ALL thresholds."
+      },
+      {
+        "heading": "K-Fold Cross-Validation",
+        "body": "Instead of trusting one single validation split, 5-fold Cross-Validation splits X_train into 5 equal parts, trains 5 times (each fold holding out 20% for validation), and reports mean ± SD validation score—giving a rock-solid estimate of stability."
+      },
+      {
+        "heading": "Comparing Models Fairly",
+        "body": "Train a fast simple baseline (Logistic Regression or shallow Decision Tree) alongside Random Forest/Gradient Boosting using identical CV splits, compare ROC-AUC/PR-AUC and interpretability, and pick the model that best fits both accuracy and deployment needs."
+      }
+    ],
+    "example": {
+      "title": "Computing Accuracy, Precision, and Recall on Imbalanced Fraud",
+      "scenario": "Out of 100 transactions, 10 are real fraud and 90 are normal. Model flags 8 alerts: 6 are real fraud (TP=6), 2 are false alarms (FP=2), and 4 frauds were missed (FN=4).",
+      "input": "TP = 6 | FP = 2 | FN = 4 | TN = 88",
+      "steps": [
+        "Accuracy = (6 + 88) / 100 = 94% (looks high—note a zero-effort 'all normal' model already gets 90%!).",
+        "Precision = TP / (TP + FP) = 6 / (6 + 2) = 75% (3 out of 4 alerts are real fraud).",
+        "Recall = TP / (TP + FN) = 6 / (6 + 4) = 60% (caught 60% of actual fraud).",
+        "F1 = 2 × (0.75 × 0.60) / (0.75 + 0.60) = 66.7%."
+      ],
+      "result": "Precision (75%) and Recall (60%) reveal exact operational tradeoffs that 94% accuracy hides."
+    },
+    "commonMistake": "Bragging about '98% accuracy!' on a 2% churn/fraud problem when the model barely catches any actual churners or frauds.",
+    "keyTakeaways": [
+      "Constrain Decision Tree max_depth to prevent memorizing noise; Random Forests reduce variance.",
+      "Precision = alert quality; Recall = coverage of real positives; F1 balances both.",
+      "ROC-AUC evaluates ranking across all probability thresholds (0.5 = coin flip).",
+      "Use K-fold Cross-Validation on training data to compare candidate models reliably."
+    ]
+  },
+  {
+    "day": 82,
+    "summary": "Better features often beat fancier algorithms—creating domain ratios, tenure buckets, and date parts unlocks huge signal. Yet one silent mistake—Target Leakage—can fake 99% accuracy in notebooks and fail completely on launch day.",
+    "sections": [
+      {
+        "heading": "Practical Feature Engineering",
+        "body": "Raw columns rarely tell the full story. Analysts create informative domain features: ratios (spend_per_order = total_spend / order_count, support_tickets_per_month), tenure buckets (0–3m, 3–12m, 12m+), and calendar parts from timestamps (is_weekend, month, days_since_last_order)."
+      },
+      {
+        "heading": "Pipelines, Scaling, and Missing Values Without Leakage",
+        "body": "Always put imputation (SimpleImputer), encoding (OneHotEncoder), and scaling (StandardScaler) inside a scikit-learn Pipeline! Why? If you compute the median or mean across the ENTIRE dataset BEFORE splitting train/test, test-set statistics leak into training. A Pipeline fits transformers strictly on X_train inside every CV fold."
+      },
+      {
+        "heading": "Target Leakage (The 99%-Accuracy Trap)",
+        "body": "If your churn model hits 99% ROC-AUC overnight, STOP and suspect Target Leakage! Leakage happens when a feature contains information created AFTER or BECAUSE OF the target event—such as 'account_closed_reason', 'refund_issued_at_cancel', or 'total_lifetime_orders' measured after the churn date. Ask for every single feature: 'Was this exact number guaranteed to exist BEFORE prediction time?'"
+      },
+      {
+        "heading": "Drift, Fairness, and Explainability",
+        "body": "In production, monitor Data Drift (input distributions shifting over time, like post-COVID behavior). Audit models for Fairness—exclude or check sensitive proxy attributes so credit/pricing models don't discriminate unfairly. Finally, explain predictions to stakeholders using Permutation Feature Importance or SHAP values so teams understand WHY a customer was scored high-risk."
+      }
+    ],
+    "example": {
+      "title": "Catching a 99%-AUC Target Leakage Bug",
+      "scenario": "A churn model hits 0.994 AUC. Inspecting top feature importances reveals 'retention_call_outcome' and 'days_until_expiry = -5' at #1 and #2!",
+      "input": "Top features: retention_call_outcome (importance 0.68), final_survey_sent (0.21)",
+      "steps": [
+        "Notice retention_call_outcome is ONLY logged AFTER a user already clicked Cancel!",
+        "In production (predicting 30 days ahead), retention_call_outcome is always empty—so real AUC collapses to ~0.55!",
+        "Remove all post-cutoff / post-decision columns, engineer valid pre-cutoff features (e.g., usage_drop_last_14d vs prior_14d), and retrain inside a Pipeline."
+      ],
+      "result": "Honest 0.81 AUC that actually holds up when deployed in live production."
+    },
+    "commonMistake": "Imputing/scaling before train_test_split or including post-outcome columns that give fake 99% validation scores (target leakage).",
+    "keyTakeaways": [
+      "Engineer domain ratios, trends (recent vs. prior window), and date flags.",
+      "Wrap preprocessing + model inside sklearn Pipeline so scalers/imputers never see test data.",
+      "Check top feature importances—suspiciously high accuracy (>95–99%) usually signals target leakage.",
+      "Monitor drift, check fairness, and share explanations (Importance / SHAP) with stakeholders."
+    ]
+  },
+  {
+    "day": 83,
+    "summary": "Week 12 Boss Review brings together applied ML judgment: supervised workflow and train/val/test discipline, linear & logistic regression, tree ensembles, imbalanced evaluation metrics, cross-validation, and preventing data leakage.",
+    "sections": [
+      {
+        "heading": "Workflow, Regression, and Classification",
+        "body": "Know when rules beat ML, separate regression (continuous y, evaluated with MAE/RMSE/R²) from classification (categories/probabilities via sigmoid), and tune probability thresholds to business costs instead of defaulting blindly to 0.5."
+      },
+      {
+        "heading": "Evaluation Metrics, CV, and Leakage Defense",
+        "body": "Never rely on raw accuracy for imbalanced targets—inspect Confusion Matrix, Precision, Recall, F1, and ROC-AUC across K-fold Cross-Validation. Protect every step inside sklearn Pipelines and inspect top importances for target leakage."
+      }
+    ],
+    "example": {
+      "title": "Week 12 Model Selection Sanity Check",
+      "scenario": "Choose between two churn models on a 5%-churn dataset.",
+      "input": "Dummy baseline: 95% accuracy, 0.50 AUC\nLogistic Regression: 0.79 AUC, top features clean\nTree Model X: 0.99 AUC, top feature = 'exit_ticket_id'",
+      "steps": [
+        "Reject Tree Model X immediately—'exit_ticket_id' is classic post-churn target leakage.",
+        "Ignore 95% dummy accuracy on 5% positives.",
+        "Adopt Logistic Regression (0.79 honest AUC), tune threshold for call capacity, and engineer pre-churn trend features."
+      ],
+      "result": "Honest, leakage-free model ready for Day 84's project."
+    },
+    "commonMistake": "Trusting 95% accuracy on imbalanced problems, skipping Pipelines when scaling/imputing, or failing to catch post-event leakage features.",
+    "keyTakeaways": [
+      "Keep Test set strictly untouched until final evaluation.",
+      "Use Precision, Recall, F1, and ROC-AUC on imbalanced classification.",
+      "Use sklearn Pipeline to eliminate preprocessing leakage across CV folds.",
+      "Always verify every top feature existed BEFORE the prediction cutoff."
+    ]
+  },
+  {
+    "day": 84,
+    "summary": "Week 12's project solves a classic banking case: predicting which customers will subscribe to a term deposit so telemarketers call the highest-likelihood leads first—evaluated honestly with CV, ROC-AUC, call-cost thresholds, and clear leakage-free recommendations.",
+    "sections": [
+      {
+        "heading": "EDA, Imbalance, and Preventing Bank-Dataset Leakage",
+        "body": "In bank term-deposit marketing datasets, typically ~11–12% say 'yes' (imbalanced!). Watch out for famous real-world leakage here too: 'duration' (length of the marketing phone call in seconds) is NOT known BEFORE you pick up the phone to call someone! Always exclude call duration if building a pre-call targeting model (or document why)."
+      },
+      {
+        "heading": "Baseline + Two Stronger Models Evaluated via CV & ROC-AUC",
+        "body": "Build an sklearn Pipeline combining ColumnTransformer (median imputation + scaling for numerics, OneHotEncoder for categories) with: 1) Baseline Logistic Regression; 2) Tuned Decision Tree or Random Forest; 3) Gradient Boosting / tuned Logistic+interactions. Compare 5-fold Stratified Cross-Validation ROC-AUC and PR-AUC before touching the final test set."
+      },
+      {
+        "heading": "Cost-Aware Threshold Tuning & Business Recommendations",
+        "body": "Suppose each outbound call costs Rs 50, while a subscribed deposit earns Rs 1,200 expected margin (so break-even conversion probability is ~50 / 1200 ≈ 4.2%, or if call center capacity allows calling top 25% of leads). Choose your threshold using Precision/Recall/Gain curves tied directly to call cost & capacity, inspect top feature importances, and document limitations."
+      }
+    ],
+    "example": {
+      "title": "Evaluating Call-Capacity Gain vs. Random Calling",
+      "scenario": "Test set has 2,000 customers (240 actual subscribers = 12% base rate). Call center can call only 500 customers (top 25%).",
+      "input": "Random calling 500 customers: catches ~25% of subscribers = 60 sales.\nML-ranked top 25% (500 calls): catches 150 sales (62.5% Recall, 30% Precision = 2.5x lift!).",
+      "steps": [
+        "Verify 'call duration' was dropped before training so pre-call ranking works in real life.",
+        "Rank customers by predicted probability and evaluate top-25% capture (Cumulative Gains / Lift).",
+        "Compute net profit: 150 × 1200 - 500 × 50 = Rs 1,55,000 vs. Random calling's Rs 47,000!"
+      ],
+      "result": "Shows leadership an actionable 2.5x call efficiency lift with transparent feature drivers and zero leakage."
+    },
+    "commonMistake": "Keeping post-call 'duration' as an input feature for a pre-call targeting model, or using default 0.50 threshold without checking call cost and team capacity.",
+    "keyTakeaways": [
+      "Exclude call 'duration' for realistic pre-call targeting (prevent target leakage).",
+      "Use Stratified K-Fold CV + ColumnTransformer Pipelines across Baseline + 2 candidate models.",
+      "Compare models by ROC-AUC and Top-N Lift/Precision at real call-center capacity.",
+      "Translate threshold selection into net profit (subscription margin minus call cost)."
+    ]
+  }
+]

@@ -1,0 +1,273 @@
+[
+  {
+    "day": 36,
+    "summary": "Python loops over 1 million numbers take seconds; NumPy arrays run the same math in milliseconds using contiguous memory and vectorized C-level operations.",
+    "sections": [
+      {
+        "heading": "NumPy Arrays vs. Python Lists",
+        "body": "A NumPy ndarray holds elements of a single uniform data type (dtype like int64 or float64) packed tightly in memory. Inspect any array with arr.shape (dimensions like (3, 4)), arr.ndim (number of axes), and arr.dtype. Because every element has the exact same type, NumPy avoids Python's per-object loop overhead."
+      },
+      {
+        "heading": "Vectorized Math and Broadcasting",
+        "body": "Instead of looping with for x in prices:, write prices * 1.18 directly—NumPy applies the operation across all elements simultaneously (vectorization). Broadcasting even lets arrays of different compatible shapes interact, such as adding a 1D row of tax rates [0.05, 0.12] across every row of a 2D prices matrix."
+      },
+      {
+        "heading": "Boolean Masks and Fancy Indexing",
+        "body": "Comparisons on an array return a Boolean mask: mask = prices > 500 -> array([False, True, True]). Passing that mask inside brackets—prices[prices > 500]—filters matching elements in one clean, ultra-fast expression. Combine conditions using & (and) and | (or) with parentheses around each condition."
+      },
+      {
+        "heading": "Aggregations Across Axes and Reshaping",
+        "body": "Compute statistics with arr.sum(), arr.mean(), and arr.std(). On 2D matrices, axis=0 collapses down rows (giving one summary per column), whereas axis=1 collapses across columns (giving one summary per row). Use arr.reshape(rows, cols) to reorganize dimensions and np.random.default_rng(seed) for reproducible random samples."
+      }
+    ],
+    "example": {
+      "title": "Vectorized Discount & High-Value Filter in NumPy",
+      "scenario": "Apply a 10% discount to 4 order prices and keep discounted prices above Rs 400.",
+      "input": "import numpy as np\nprices = np.array([200, 500, 800, 450])",
+      "steps": [
+        "Apply vectorized discount: discounted = prices * 0.9 -> array([180., 450., 720., 405.]).",
+        "Create boolean mask: mask = discounted > 400 -> [False, True, True, True].",
+        "Filter & summarize: high = discounted[mask] -> [450., 720., 405.], mean = high.mean() -> 525.0."
+      ],
+      "result": "Computed in 3 clean vectorized lines with zero Python for-loops."
+    },
+    "commonMistake": "Writing Python loops over NumPy arrays (slow!) or writing prices > 100 and prices < 500 without parentheses and & (which raises ValueError: The truth value of an array is ambiguous).",
+    "keyTakeaways": [
+      "NumPy arrays enforce uniform dtype and store data contiguously for fast math.",
+      "Vectorization replaces explicit for-loops (prices * 1.18).",
+      "Boolean masks filter arrays cleanly: arr[(arr > 100) & (arr < 500)].",
+      "In 2D arrays, axis=0 aggregates vertically per column; axis=1 aggregates horizontally per row."
+    ]
+  },
+  {
+    "day": 37,
+    "summary": "pandas is the workhorse library of Python data analysis. Built on NumPy, its Series (1D labeled column) and DataFrame (2D labeled table) let you load CSVs and inspect 100,000+ rows with a handful of commands.",
+    "sections": [
+      {
+        "heading": "Series and DataFrames",
+        "body": "A Series is a single labeled column (with values and an index), while a DataFrame is a 2D table of named columns—much like a supercharged spreadsheet tab or SQL table. Load data directly with df = pd.read_csv(\"orders.csv\"), or build small test tables from a dictionary of lists."
+      },
+      {
+        "heading": "First-Look Inspection Methods",
+        "body": "Whenever a new file arrives, run the essential inspection suite right away: df.shape (rows, columns), df.head() / df.tail() (first/last 5 rows), df.info() (column names, non-null counts, dtypes, memory), and df.describe() (count, mean, std, min, quartiles, max for numeric columns; pass include='all' to inspect text columns too)."
+      },
+      {
+        "heading": "Checking Data Types (dtypes) and Null Counts",
+        "body": "Always verify df.dtypes early! pd.read_csv often reads date strings or messy currency strings ('$1,200') as 'object' (text), preventing date grouping or math until converted. Count missing entries across every column in one shot with df.isna().sum()."
+      },
+      {
+        "heading": "Exploring Categorical Columns",
+        "body": "Inspect distinct values and counts on text columns using df['city'].unique(), df['city'].nunique(), and df['city'].value_counts(dropna=False). Adding dropna=False ensures missing categories appear explicitly in your frequency table rather than hiding silently."
+      }
+    ],
+    "example": {
+      "title": "First 60-Second Audit of an Orders CSV",
+      "scenario": "You receive zenvo_orders.csv and run an immediate structural health check.",
+      "input": "import pandas as pd\ndf = pd.read_csv('zenvo_orders.csv')",
+      "steps": [
+        "df.shape -> (100000, 6) confirms 100k rows and 6 columns.",
+        "df.info() reveals order_date is dtype 'object' (needs pd.to_datetime) and city has 99,400 non-nulls.",
+        "df.isna().sum() confirms 600 missing cities; df['status'].value_counts(dropna=False) shows 92,000 Completed, 7,500 Cancelled, 500 NaN."
+      ],
+      "result": "In 4 lines, you know exact row counts, missingness, and which columns need type fixes before analysis."
+    },
+    "commonMistake": "Skipping df.info() / df.dtypes and assuming columns loaded as real numbers and dates—only to discover 'object' strings crashing later math or plots.",
+    "keyTakeaways": [
+      "Series = 1D labeled column; DataFrame = 2D table of columns sharing an index.",
+      "Always inspect shape, head(), info(), describe(), and isna().sum() on load.",
+      "'object' dtype in pandas usually means strings (check dates and messy numbers!).",
+      "value_counts(dropna=False) reveals category frequencies including missing values."
+    ]
+  },
+  {
+    "day": 38,
+    "summary": "Selecting, filtering, and sorting in pandas answers business questions fast—whether grabbing columns, slicing with label-based .loc vs. position-based .iloc, filtering with boolean expressions, or finding top-N records.",
+    "sections": [
+      {
+        "heading": "Selecting Columns and .loc vs. .iloc",
+        "body": "df['city'] returns a 1D Series, while df[['city', 'amount']] (double brackets!) returns a 2D DataFrame. For row-and-column slicing, remember: .loc[row_labels, col_names] is LABEL-based (inclusive of stop label), whereas .iloc[row_positions, col_positions] is INTEGER-POSITION-based (exclusive of stop index, just like Python slicing)."
+      },
+      {
+        "heading": "Boolean Filtering and String/Membership Helpers",
+        "body": "Filter rows cleanly using boolean masks with & (and), | (or), and ~ (not)—always wrapping each condition in parentheses: df[(df['city'] == 'Hyderabad') & (df['amount'] > 5000)]. Handy readable helpers include .isin(['Hyd', 'Pune']), .between(100, 500), .str.contains('Pro', na=False), and df.query(\"city == 'Hyderabad' and amount > 5000\")."
+      },
+      {
+        "heading": "Sorting and Top-N",
+        "body": "Sort rows with df.sort_values(['city', 'amount'], ascending=[True, False]). To grab the top 10 highest-revenue orders without sorting the entire 100k-row table manually, use df.nlargest(10, 'amount') (or .nsmallest() for bottom N)."
+      },
+      {
+        "heading": "Assigning, Renaming, and Copy vs. View",
+        "body": "Create new columns cleanly with df['net'] = df['amount'] - df['discount'] or .assign(), and rename headers with df.rename(columns={'amt': 'amount'}). Whenever you create a filtered subset you plan to modify—subset = df[df['city'] == 'Pune'].copy()—call .copy() explicitly to avoid pandas' SettingWithCopyWarning."
+      }
+    ],
+    "example": {
+      "title": "Answering a Quick CEO Request in 3 Lines of pandas",
+      "scenario": "Find the top 3 delivered orders over Rs 2,000 from Hyderabad or Pune.",
+      "input": "filtered = df[(df['city'].isin(['Hyderabad', 'Pune'])) & (df['amount'] > 2000) & (df['status'] == 'Delivered')].copy()",
+      "steps": [
+        "Parentheses wrap each boolean condition connected by &.",
+        "Call .copy() so filtered is an independent DataFrame.",
+        "Grab top 3 by amount: top3 = filtered.nlargest(3, 'amount')[['order_id', 'city', 'amount']]."
+      ],
+      "result": "Clean 3-row table ready to paste into Slack or export in seconds."
+    },
+    "commonMistake": "Using Python's 'and' / 'or' keywords instead of '&' / '|' on pandas Series, or forgetting parentheses around comparisons—causing TypeError or ValueError.",
+    "keyTakeaways": [
+      "Use single brackets df['col'] for a Series, double brackets df[['c1', 'c2']] for a DataFrame.",
+      ".loc selects by label name; .iloc selects by 0-based integer position.",
+      "Boolean masks require &, |, ~ and parentheses around every condition.",
+      "Use .copy() after filtering before adding or modifying columns on the subset."
+    ]
+  },
+  {
+    "day": 39,
+    "summary": "Now we tackle messy 100,000-row datasets programmatically in pandas: auditing nulls, filling or dropping thoughtfully, removing duplicates, coercing broken numbers/dates safely, and taming text and IQR outliers.",
+    "sections": [
+      {
+        "heading": "Missing Values: isna, fillna, dropna",
+        "body": "Inspect missingness first with df.isna().sum() and (df.isna().mean() * 100).round(1) for missing percentages. Before running df.dropna(subset=['order_id']), ask whether missingness is random or biased—dropping rows where phone is blank might silently erase all guest buyers! Fill safe defaults with df['discount'] = df['discount'].fillna(0) or df['city'].fillna('Unknown')."
+      },
+      {
+        "heading": "Duplicates and Type Coercion",
+        "body": "Drop duplicate orders safely by specifying the key: df = df.drop_duplicates(subset=['order_id'], keep='first'). Convert strings to real numbers using pd.to_numeric(df['price'], errors='coerce')—errors='coerce' turns corrupt text like 'free' into NaN instead of crashing! Similarly, pd.to_datetime(df['order_date'], errors='coerce') parses dates reliably."
+      },
+      {
+        "heading": "Vectorized String Cleanup (.str)",
+        "body": "Clean entire text columns in one line via pandas' .str accessor: df['city'] = df['city'].str.strip().str.title(). Standardize variants cleanly with a dictionary mapping: df['city'] = df['city'].replace({'Hyd': 'Hyderabad', 'Hydrabad': 'Hyderabad'}) (note .replace keeps unmapped values untouched, whereas .map() turns unmapped values into NaN!)."
+      },
+      {
+        "heading": "Outliers via IQR and .clip()",
+        "body": "Compute q1 = df['qty'].quantile(0.25) and q3 = df['qty'].quantile(0.75), then iqr = q3 - q1 and upper = q3 + 1.5 * iqr. Flag outliers in a boolean column df['is_outlier'] = df['qty'] > upper, or cap extreme bounds for modelling using df['qty'].clip(lower=0, upper=upper)."
+      }
+    ],
+    "example": {
+      "title": "Cleaning a Messy Price & City Column in 4 Lines",
+      "scenario": "A column has ' 500 ', 'free', and 'hyd' alongside valid records.",
+      "input": "df = pd.DataFrame({'city': [' hyd ', 'Pune', 'Hyd'], 'price': ['500', 'free', '1200']})",
+      "steps": [
+        "Standardize city text: df['city'] = df['city'].str.strip().str.title().replace({'Hyd': 'Hyderabad'}) -> ['Hyderabad', 'Pune', 'Hyderabad'].",
+        "Coerce price safely: df['price'] = pd.to_numeric(df['price'], errors='coerce') -> [500.0, NaN, 1200.0].",
+        "Flag or inspect the 1 NaN price row instead of crashing."
+      ],
+      "result": "Uniform city names and true float prices with dirty values isolated as NaN."
+    },
+    "commonMistake": "Using .map(mapping_dict) instead of .replace(mapping_dict) when only fixing a few typos—.map() turns every valid city not listed in the dictionary into NaN!",
+    "keyTakeaways": [
+      "Audit missing rates with df.isna().mean() before dropping rows.",
+      "Use pd.to_numeric(..., errors='coerce') and pd.to_datetime(..., errors='coerce') to surface bad strings as NaN.",
+      "Use .str.strip()/.str.title() + .replace() (not .map()) for partial dictionary normalizations.",
+      "Flag IQR outliers explicitly before deciding whether to keep, clip, or drop."
+    ]
+  },
+  {
+    "day": 40,
+    "summary": "To summarize and combine tables in pandas like SQL, analysts use groupby (with named aggregation), transform, merge, concat, pivot_table, and melt.",
+    "sections": [
+      {
+        "heading": "GroupBy with Named Aggregation & Transform",
+        "body": "Named aggregation produces crisp, flat summary tables without messy multi-level headers: summary = df.groupby('category', as_index=False).agg(orders=('order_id', 'count'), revenue=('amount', 'sum'), aov=('amount', 'mean')). Meanwhile, .transform('sum') acts like a SQL window function—returning a Series of the exact same length as df so you can compute share = df['amount'] / df.groupby('category')['amount'].transform('sum')."
+      },
+      {
+        "heading": "Combining Tables: merge() vs. concat()",
+        "body": "pd.merge(orders, customers, on='customer_id', how='left', validate='many_to_one') mirrors SQL LEFT JOIN—and passing validate='many_to_one' immediately catches accidental duplicate keys in Customers before they multiply your revenue! Use pd.concat([df_jan, df_feb], ignore_index=True) to stack tables with matching columns vertically (like SQL UNION ALL)."
+      },
+      {
+        "heading": "Reshaping: pivot_table(), crosstab(), and melt()",
+        "body": "df.pivot_table(index='region', columns='month', values='amount', aggfunc='sum', fill_value=0) turns long transactions into a clean cross-tab matrix. pd.crosstab(df['region'], df['payment_mode']) counts two categorical columns quickly. Going the reverse direction, pd.melt() unpivots wide month columns (Jan, Feb, Mar) back into tidy long rows (month, revenue)."
+      },
+      {
+        "heading": "Resetting Index Cleanly",
+        "body": "After grouping or pivoting, grouping keys often move into the DataFrame index. Pass as_index=False in groupby() or call .reset_index() afterward so every column returns to normal column status for exporting or plotting."
+      }
+    ],
+    "example": {
+      "title": "Building a Category Summary and Joining Customer City",
+      "scenario": "Join orders to customers safely, then summarize order count and total revenue per city.",
+      "input": "merged = orders.merge(customers[['customer_id', 'city']], on='customer_id', how='left', validate='many_to_one')",
+      "steps": [
+        "Use how='left' to keep all orders and validate='many_to_one' to verify customer_id is unique in customers.",
+        "Fill missing cities if any: merged['city'] = merged['city'].fillna('Unknown').",
+        "Summarize cleanly: report = merged.groupby('city', as_index=False).agg(orders=('order_id', 'count'), revenue=('amount', 'sum')).sort_values('revenue', ascending=False)."
+      ],
+      "result": "Clean 3-column summary table (city, orders, revenue) sorted highest-first, guaranteed free of merge fan-out bugs."
+    },
+    "commonMistake": "Merging without checking key uniqueness—if the right table has duplicate keys, merge silently multiplies rows and inflates SUMs. Use validate='many_to_one' or 'one_to_one'!",
+    "keyTakeaways": [
+      "Use named aggregation .agg(col_out=('col_in', 'func')) with as_index=False.",
+      ".transform() broadcasts group totals back onto every original row (like SQL OVER).",
+      "Always pass validate= to pd.merge() to guard against unexpected key duplicates.",
+      "pivot_table() goes long -> wide; melt() goes wide -> long; concat() stacks tables."
+    ]
+  },
+  {
+    "day": 41,
+    "summary": "Week 6 Boss Review consolidates Python's core data stack: vectorized NumPy arrays and boolean masks, DataFrame inspection, .loc vs. .iloc, missing-value and type cleaning, groupby, safe merges, and reshaping.",
+    "sections": [
+      {
+        "heading": "NumPy & pandas Foundations",
+        "body": "Use NumPy vectorized operations and masks instead of loops, and always audit a new DataFrame with .shape, .info(), .describe(), and .isna().sum() before manipulating columns. Remember .loc is label-based (inclusive) while .iloc is integer-position-based (exclusive)."
+      },
+      {
+        "heading": "Safe Cleaning & Type Coercion",
+        "body": "Coerce messy numeric or date columns with errors='coerce' so bad entries become NaN for inspection rather than crashing, standardize strings via .str.strip() / .replace(), and never drop rows blindly without checking missingness bias."
+      },
+      {
+        "heading": "Grouping, Merging, and Reshaping",
+        "body": "Build flat summaries with groupby(..., as_index=False).agg(...), compute row-level shares with .transform(), validate merge keys with validate='many_to_one', and reshape with pivot_table() or melt()."
+      }
+    ],
+    "example": {
+      "title": "Week 6 Quick Bug Hunt",
+      "scenario": "Fix a broken pandas filter and an unsafe merge.",
+      "input": "Buggy: sub = df[df['city'] == 'Pune' and df['amt'] > 500]\nMerged: orders.merge(cust, on='id')",
+      "steps": [
+        "Replace 'and' with '&' and wrap both conditions in parentheses: df[(df['city'] == 'Pune') & (df['amt'] > 500)].",
+        "Specify how='left' and validate='many_to_one' in merge so missing customers aren't silently dropped and duplicate keys raise immediately."
+      ],
+      "result": "Reliable, bug-free pandas pipeline."
+    },
+    "commonMistake": "Using 'and'/'or' in pandas filters, forgetting .copy() on filtered subsets, or using .map() instead of .replace() for partial typo dictionaries.",
+    "keyTakeaways": [
+      "Vectorized NumPy/pandas masks use &, |, ~ with parentheses.",
+      ".loc uses labels (stop inclusive); .iloc uses 0-based positions (stop exclusive).",
+      "pd.to_numeric(..., errors='coerce') converts dirty text safely to NaN.",
+      "validate='many_to_one' in pd.merge catches duplicate lookup keys immediately."
+    ]
+  },
+  {
+    "day": 42,
+    "summary": "Week 6's project puts your NumPy and pandas skills to work on a real dirty open dataset—auditing quality before cleaning, building a reproducible cleaning pipeline, proving quality improved with metrics, and justifying every choice.",
+    "sections": [
+      {
+        "heading": "Baseline Data-Quality Audit First",
+        "body": "Before changing a single cell, build an audit summary table capturing exact baseline numbers: total row count, exact duplicate count, missing count & % per column, incorrect dtypes (dates/numbers stored as object), invalid values (negative prices, future birth years), and inconsistent category spellings."
+      },
+      {
+        "heading": "Reproducible Cleaning Pipeline",
+        "body": "Write clean, top-to-bottom functions or notebook cells that load the untouched raw file, standardize column names (snake_case), trim and map category variants, coerce dates/numbers with errors='coerce', deduplicate on the true business key, and decide explicitly whether to drop, impute, or flag remaining nulls and IQR outliers."
+      },
+      {
+        "heading": "Proving Improvement & Documenting Choices",
+        "body": "End your notebook with a Before-vs.-After verification table: rows retained vs. removed, missingness drop, valid dtypes confirmed via df.info(), zero duplicates remaining, and key sums reconciled—paired with short Markdown notes explaining WHY each rule was chosen."
+      }
+    ],
+    "example": {
+      "title": "Before vs. After Quality Scorecard",
+      "scenario": "Proving a 12,400-row public dataset is genuinely cleaner.",
+      "input": "Before: 12,400 rows | 400 exact duplicates | 3 object-typed numeric/date cols | 85 city typos\nAfter: 12,000 rows | 0 duplicates | 0 object-typed numeric/date cols | 12 standardized cities",
+      "steps": [
+        "Use assert df['order_id'].is_unique after drop_duplicates().",
+        "Use assert pd.api.types.is_numeric_dtype(df['amount']) after to_numeric.",
+        "Print side-by-side Before vs. After metrics and write 1 sentence explaining why 18 extreme outliers were flagged rather than deleted."
+      ],
+      "result": "Reproducible notebook + verifiable quality scorecard that any reviewer can trust."
+    },
+    "commonMistake": "Cleaning interactively out of order without assertions or before-vs-after proof, or deleting outliers/nulls without documenting why.",
+    "keyTakeaways": [
+      "Measure baseline defects (nulls, duplicates, bad dtypes, typos) before editing.",
+      "Keep raw CSV untouched and write cleaned output to a separate file.",
+      "Use assert checks to verify uniqueness, dtypes, and valid ranges after cleaning.",
+      "Document the 'why' behind every drop, fill, or outlier decision."
+    ]
+  }
+]

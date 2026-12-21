@@ -1,239 +1,171 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { PoolClient } from "pg";
 import { pool } from "@/lib/db";
-import { currentOrganizationContext, currentUser, hashToken, SESSION_COOKIE } from "@/lib/auth";
-import courseData from "@/data/course.json";
-import { isTrustedOrigin } from "@/lib/csrf";
+import { currentUser } from "@/lib/auth";
+import { getCourseDay, maxPracticeXpForDay } from "@/lib/curriculum";
+import {
+  MIN_PRACTICAL_TASK_LENGTH,
+  computeMaxUnlockedDay,
+  getStudentMaxUnlockedDay,
+} from "@/lib/progress";
 
 export const runtime = "nodejs";
 
-type CourseDay = { day: number };
-const courseDays = courseData as CourseDay[];
-const MAX_TASK_RESPONSE_LENGTH = 12_000;
-const MAX_REQUEST_BODY_BYTES = 96 * 1024;
-
-type ParsedRequestBody =
-  | { ok: true; value: unknown }
-  | { ok: false; status: 400 | 413; error: string };
-
-type ProgressScope =
-  | { kind: "legacy"; learnerId: string }
-  | { kind: "tenant"; learnerId: string; membershipId: string; organizationId: string };
-
-async function readBoundedJson(request: NextRequest): Promise<ParsedRequestBody> {
-  const contentLength = request.headers.get("content-length");
-  if (contentLength && /^\d+$/.test(contentLength) && Number(contentLength) > MAX_REQUEST_BODY_BYTES) {
-    return { ok: false, status: 413, error: "Progress request body is too large." };
+export async function GET() {
+  const user = await currentUser();
+  if (user?.role !== "student") {
+    return NextResponse.json({ error: "Student sign-in required." }, { status: 401 });
   }
-
-  const reader = request.body?.getReader();
-  if (!reader) return { ok: false, status: 400, error: "A valid JSON request body is required." };
-  let size = 0;
-  let text = "";
-  const decoder = new TextDecoder("utf-8", { fatal: true });
   try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > MAX_REQUEST_BODY_BYTES) {
-        await reader.cancel().catch(() => {});
-        return { ok: false, status: 413, error: "Progress request body is too large." };
-      }
-      text += decoder.decode(value, { stream: true });
-    }
-    text += decoder.decode();
-    return { ok: true, value: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false, status: 400, error: "A valid JSON request body is required." };
-  } finally {
-    reader.releaseLock();
-  }
-}
+    const [progressRes, quizRes, notesRes, activityRes] = await Promise.all([
+      pool.query(
+        `SELECT d.day_number AS day, d.status, d.task_response, d.xp_earned,
+                d.practice_xp_earned, d.quiz_xp_earned, d.quiz_completed, d.updated_at,
+                d.review_status, d.mentor_feedback, d.reviewed_by, d.reviewed_at
+         FROM dataquest.dq_day_progress d
+         WHERE d.learner_id = $1
+         ORDER BY d.day_number`,
+        [user.id]
+      ),
+      pool.query(
+        `SELECT DISTINCT ON (day_number)
+                day_number AS day, attempt_number, score, total, percentage, passed, xp_awarded, submitted_at
+         FROM dataquest.dq_quiz_attempts
+         WHERE learner_id = $1
+         ORDER BY day_number, attempt_number DESC, submitted_at DESC`,
+        [user.id]
+      ),
+      pool.query(
+        `SELECT id, mentor_email, note, created_at
+         FROM dataquest.dq_mentor_notes
+         WHERE learner_id = $1
+         ORDER BY created_at DESC
+         LIMIT 20`,
+        [user.id]
+      ),
+      pool.query<{ ts: string }>(
+        `SELECT updated_at AS ts FROM dataquest.dq_day_progress WHERE learner_id = $1
+         UNION ALL
+         SELECT submitted_at AS ts FROM dataquest.dq_quiz_attempts WHERE learner_id = $1`,
+        [user.id]
+      ),
+    ]);
 
-async function resolveProgressScope(
-  client: PoolClient,
-  request: NextRequest,
-  user: { id: string; role: string },
-  context: Awaited<ReturnType<typeof currentOrganizationContext>>,
-): Promise<ProgressScope | null> {
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
-  if (!token) return null;
-  const session = await client.query(
-    `SELECT s.active_membership_id
-     FROM dataquest.dq_auth_sessions s
-     JOIN dataquest.dq_learners l ON l.id = s.learner_id
-     WHERE s.token_hash = $1 AND s.learner_id = $2
-       AND s.expires_at > now() AND l.account_status = 'active'
-     FOR SHARE OF s, l`,
-    [hashToken(token), user.id],
-  );
-  if (!session.rowCount) return null;
+    const maxUnlockedDay = computeMaxUnlockedDay(progressRes.rows);
 
-  const selectedMembershipId = session.rows[0].active_membership_id as string | null;
-  if (!selectedMembershipId) {
-    if (context || user.role !== "student") return null;
-    return { kind: "legacy", learnerId: user.id };
-  }
-  if (!context || context.membershipId !== selectedMembershipId || context.id !== user.id) return null;
-
-  const membership = await client.query(
-    `SELECT m.id, m.organization_id, m.role
-     FROM dataquest.dq_organization_memberships m
-     JOIN dataquest.dq_organizations o ON o.id = m.organization_id
-     WHERE m.id = $1 AND m.learner_id = $2
-       AND m.status = 'active' AND m.role = 'student' AND o.status = 'approved'
-     FOR SHARE OF m, o`,
-    [selectedMembershipId, user.id],
-  );
-  const row = membership.rows[0];
-  if (!row || row.id !== context.membershipId || row.organization_id !== context.organizationId || context.membershipRole !== "student") return null;
-  return { kind: "tenant", learnerId: user.id, membershipId: row.id, organizationId: row.organization_id };
-}
-
-export async function GET(request: NextRequest) {
-  try {
-    const user = await currentUser();
-    if (!user) return NextResponse.json({ error: "Student sign-in required." }, { status: 401 });
-    const context = await currentOrganizationContext();
-    const client = await pool.connect();
-    try {
-      await client.query("BEGIN");
-      const scope = await resolveProgressScope(client, request, user, context);
-      if (!scope) {
-        await client.query("ROLLBACK");
-        return NextResponse.json({ error: "Student membership is unavailable." }, { status: 403 });
-      }
-      const tenant = scope.kind === "tenant";
-      const progress = await client.query(
-        tenant
-          ? `SELECT d.day_number AS day, d.status, d.task_response,
-                    d.xp_earned AS legacy_xp_earned,
-                    COALESCE(a.xp_amount, 0)::int AS verified_xp_earned, d.updated_at
-             FROM dataquest.dq_day_progress d
-             LEFT JOIN dataquest.dq_xp_awards a
-               ON a.learner_id = d.learner_id AND a.day_number = d.day_number
-              AND a.organization_id = d.organization_id AND a.learner_membership_id = d.learner_membership_id
-             WHERE d.learner_id = $1 AND d.organization_id = $2 AND d.learner_membership_id = $3
-             ORDER BY d.day_number`
-          : `SELECT d.day_number AS day, d.status, d.task_response,
-                    d.xp_earned AS legacy_xp_earned,
-                    COALESCE(a.xp_amount, 0)::int AS verified_xp_earned, d.updated_at
-             FROM dataquest.dq_day_progress d
-             LEFT JOIN dataquest.dq_xp_awards a
-               ON a.learner_id = d.learner_id AND a.day_number = d.day_number
-              AND a.organization_id IS NULL AND a.learner_membership_id IS NULL
-             WHERE d.learner_id = $1 AND d.organization_id IS NULL AND d.learner_membership_id IS NULL
-             ORDER BY d.day_number`,
-        tenant ? [scope.learnerId, scope.organizationId, scope.membershipId] : [scope.learnerId],
-      );
-      const xpTotal = await client.query(
-        tenant
-          ? `SELECT COALESCE(SUM(xp_amount), 0)::int AS total FROM dataquest.dq_xp_awards
-             WHERE learner_id = $1 AND organization_id = $2 AND learner_membership_id = $3`
-          : `SELECT COALESCE(SUM(xp_amount), 0)::int AS total FROM dataquest.dq_xp_awards
-             WHERE learner_id = $1 AND organization_id IS NULL AND learner_membership_id IS NULL`,
-        tenant ? [scope.learnerId, scope.organizationId, scope.membershipId] : [scope.learnerId],
-      );
-      await client.query("COMMIT");
-      return NextResponse.json({ progress: progress.rows, verifiedXpTotal: xpTotal.rows[0].total }, { headers: { "Cache-Control": "private, no-store" } });
-    } catch (error) {
-      await client.query("ROLLBACK").catch(() => {});
-      throw error;
-    } finally {
-      client.release();
-    }
+    return NextResponse.json({
+      progress: progressRes.rows,
+      quizAttempts: quizRes.rows,
+      mentorNotes: notesRes.rows,
+      activityTimestamps: activityRes.rows.map((r) => r.ts),
+      maxUnlockedDay,
+    });
   } catch (error) {
     console.error("Progress read failed", error);
-    return NextResponse.json({ error: "Could not load progress." }, { status: 503 });
+    return NextResponse.json(
+      { error: "Database unavailable. Run db/schema.sql and check DATABASE_URL." },
+      { status: 503 }
+    );
   }
 }
 
 export async function POST(request: NextRequest) {
-  if (!isTrustedOrigin(request.headers.get("origin"))) {
-    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  const user = await currentUser();
+  if (user?.role !== "student") {
+    return NextResponse.json({ error: "Student sign-in required." }, { status: 401 });
+  }
+  const body = await request.json();
+  const day = Number(body.day);
+  const courseDay = getCourseDay(day);
+  if (!courseDay) {
+    return NextResponse.json({ error: "Valid day (1-90) is required." }, { status: 400 });
   }
 
+  const taskResponse = String(body.taskResponse ?? "").trim().slice(0, 12000);
+  if (courseDay.kind !== "boss" && taskResponse.length < MIN_PRACTICAL_TASK_LENGTH) {
+    return NextResponse.json(
+      {
+        error: `Please enter your practical task response (at least ${MIN_PRACTICAL_TASK_LENGTH} characters) before submitting.`,
+      },
+      { status: 400 }
+    );
+  }
+
+  const maxPracticeXp = maxPracticeXpForDay(courseDay);
+  const requestedXp = Number.isFinite(Number(body.xp))
+    ? Math.max(0, Math.min(maxPracticeXp, Number(body.xp)))
+    : maxPracticeXp;
+
+  const client = await pool.connect();
   try {
-    const user = await currentUser();
-    if (!user) return NextResponse.json({ error: "Student sign-in required." }, { status: 401 });
-    const context = await currentOrganizationContext();
+    await client.query("BEGIN");
 
-    const parsedBody = await readBoundedJson(request);
-    if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status });
-    const body = parsedBody.value;
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return NextResponse.json({ error: "A valid progress request is required." }, { status: 400 });
-    }
-    const fields = body as Record<string, unknown>;
-    const unexpectedFields = Object.keys(fields).filter((field) => !["day", "taskResponse"].includes(field));
-    if (unexpectedFields.length > 0) return NextResponse.json({ error: "Only day and taskResponse may be submitted." }, { status: 400 });
-
-    const day = fields.day;
-    if (typeof day !== "number" || !Number.isInteger(day) || !courseDays.some((courseDay) => courseDay.day === day)) {
-      return NextResponse.json({ error: "A valid course day is required." }, { status: 400 });
-    }
-    const taskResponse = fields.taskResponse === undefined ? "" : fields.taskResponse;
-    if (typeof taskResponse !== "string") return NextResponse.json({ error: "taskResponse must be a string." }, { status: 400 });
-    if (taskResponse.length > MAX_TASK_RESPONSE_LENGTH) {
-      return NextResponse.json({ error: `taskResponse must be ${MAX_TASK_RESPONSE_LENGTH} characters or fewer.` }, { status: 400 });
-    }
-
-    const client = await pool.connect();
-    try {
-      await client.query("BEGIN");
-      const scope = await resolveProgressScope(client, request, user, context);
-      if (!scope) {
-        await client.query("ROLLBACK");
-        return NextResponse.json({ error: "Student membership is unavailable." }, { status: 403 });
-      }
-      const tenant = scope.kind === "tenant";
-      const result = await client.query(
-        tenant
-          ? `WITH saved_progress AS (
-               INSERT INTO dataquest.dq_day_progress AS saved
-                 (learner_id, organization_id, learner_membership_id, day_number, status, task_response, xp_earned)
-               VALUES ($1, $2, $3, $4, 'in_progress', $5, 0)
-               ON CONFLICT (organization_id, learner_membership_id, day_number) WHERE organization_id IS NOT NULL DO UPDATE SET
-                 status = CASE WHEN saved.status = 'completed' THEN saved.status ELSE 'in_progress' END,
-                 task_response = EXCLUDED.task_response, updated_at = now()
-               RETURNING learner_id, organization_id, learner_membership_id, day_number AS day,
-                         status, task_response, xp_earned AS legacy_xp_earned, updated_at
-             )
-             SELECT p.day, p.status, p.task_response, p.legacy_xp_earned, p.updated_at,
-                    COALESCE(a.xp_amount, 0)::int AS verified_xp_earned
-             FROM saved_progress p
-             LEFT JOIN dataquest.dq_xp_awards a
-               ON a.learner_id = p.learner_id AND a.day_number = p.day
-              AND a.organization_id = p.organization_id AND a.learner_membership_id = p.learner_membership_id`
-          : `WITH saved_progress AS (
-               INSERT INTO dataquest.dq_day_progress AS saved
-                 (learner_id, day_number, status, task_response, xp_earned)
-               VALUES ($1, $2, 'in_progress', $3, 0)
-               ON CONFLICT (learner_id, day_number) WHERE organization_id IS NULL DO UPDATE SET
-                 status = CASE WHEN saved.status = 'completed' THEN saved.status ELSE 'in_progress' END,
-                 task_response = EXCLUDED.task_response, updated_at = now()
-               RETURNING learner_id, day_number AS day, status, task_response,
-                         xp_earned AS legacy_xp_earned, updated_at
-             )
-             SELECT p.day, p.status, p.task_response, p.legacy_xp_earned, p.updated_at,
-                    COALESCE(a.xp_amount, 0)::int AS verified_xp_earned
-             FROM saved_progress p
-             LEFT JOIN dataquest.dq_xp_awards a
-               ON a.learner_id = p.learner_id AND a.day_number = p.day
-              AND a.organization_id IS NULL AND a.learner_membership_id IS NULL`,
-        tenant ? [scope.learnerId, scope.organizationId, scope.membershipId, day, taskResponse] : [scope.learnerId, day, taskResponse],
+    const maxUnlockedDay = await getStudentMaxUnlockedDay(user.id);
+    if (day > maxUnlockedDay) {
+      await client.query("ROLLBACK");
+      return NextResponse.json(
+        {
+          error: `Day ${day} is locked. Complete Day ${maxUnlockedDay} (practical task and quiz) first.`,
+          maxUnlockedDay,
+        },
+        { status: 403 }
       );
-      await client.query("COMMIT");
-      return NextResponse.json({ progress: result.rows[0] }, { headers: { "Cache-Control": "private, no-store" } });
-    } catch (error) {
-      await client.query("ROLLBACK").catch(() => {});
-      throw error;
-    } finally {
-      client.release();
     }
+
+    const existingRes = await client.query<{
+      status: string;
+      quiz_completed: boolean;
+    }>(
+      `SELECT status, quiz_completed
+       FROM dataquest.dq_day_progress
+       WHERE learner_id = $1 AND day_number = $2
+       FOR UPDATE`,
+      [user.id, day]
+    );
+    const existing = existingRes.rows[0];
+    const quizDone = Boolean(existing?.quiz_completed);
+    // A session is only fully completed once BOTH practical task is submitted AND quiz is passed (or already completed).
+    const nextStatus =
+      existing?.status === "completed" || quizDone ? "completed" : "in_progress";
+
+    const progress = await client.query(
+      `INSERT INTO dataquest.dq_day_progress(learner_id, day_number, status, task_response, practice_xp_earned, xp_earned)
+       VALUES ($1, $2, $3, $4, $5, $5)
+       ON CONFLICT (learner_id, day_number) DO UPDATE SET
+         status = CASE
+           WHEN dataquest.dq_day_progress.status = 'completed' OR dataquest.dq_day_progress.quiz_completed = true THEN 'completed'
+           ELSE 'in_progress'
+         END,
+         review_status = CASE
+           WHEN dataquest.dq_day_progress.task_response IS DISTINCT FROM EXCLUDED.task_response THEN 'pending'
+           ELSE dataquest.dq_day_progress.review_status
+         END,
+         task_response = EXCLUDED.task_response,
+         practice_xp_earned = GREATEST(dataquest.dq_day_progress.practice_xp_earned, EXCLUDED.practice_xp_earned),
+         xp_earned = GREATEST(
+           dataquest.dq_day_progress.xp_earned,
+           GREATEST(dataquest.dq_day_progress.practice_xp_earned, EXCLUDED.practice_xp_earned) + dataquest.dq_day_progress.quiz_xp_earned
+         ),
+         updated_at = now()
+       RETURNING day_number AS day, status, task_response, xp_earned, practice_xp_earned, quiz_xp_earned, quiz_completed, updated_at, review_status, mentor_feedback, reviewed_by, reviewed_at`,
+      [user.id, day, nextStatus, taskResponse, requestedXp]
+    );
+
+    await client.query(
+      "UPDATE dataquest.dq_learners SET last_active_at = now() WHERE id = $1",
+      [user.id]
+    );
+    await client.query("COMMIT");
+
+    const updatedMaxUnlocked = await getStudentMaxUnlockedDay(user.id);
+    return NextResponse.json({
+      progress: progress.rows[0],
+      maxUnlockedDay: updatedMaxUnlocked,
+    });
   } catch (error) {
+    await client.query("ROLLBACK");
     console.error("Progress save failed", error);
     return NextResponse.json({ error: "Could not save progress." }, { status: 503 });
+  } finally {
+    client.release();
   }
 }

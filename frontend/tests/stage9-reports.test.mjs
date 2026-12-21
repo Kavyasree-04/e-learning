@@ -53,20 +53,18 @@ test("project counts include every review status and separate period events", ()
   });
 });
 
-test("student and mentor reports use session-derived membership and scoped records", () => {
-  assert.match(route, /const context = await currentOrganizationContext\(\)/);
-  assert.match(route, /resolveProjectScope\(client, user, role, "share", context\)/);
-  assert.match(route, /scope\.role === "student"\s*\? await getStudentReport\(client, scope/);
-  assert.match(route, /organization_id IS NOT DISTINCT FROM \$2::uuid/);
-  assert.match(route, /learner_membership_id IS NOT DISTINCT FROM \$3::uuid/);
-  assert.match(route, /WHERE a\.mentor_id=\$1 AND a\.organization_id=\$2 AND a\.mentor_membership_id=\$3/);
-  assert.match(route, /JOIN assigned a ON a\.id=p\.learner_id[\s\S]*p\.organization_id IS NOT DISTINCT FROM a\.organization_id[\s\S]*p\.learner_membership_id IS NOT DISTINCT FROM a\.learner_membership_id/);
-  assert.match(route, /FROM dataquest\.dq_xp_awards x JOIN assigned a[\s\S]*x\.organization_id IS NOT DISTINCT FROM a\.organization_id[\s\S]*x\.learner_membership_id IS NOT DISTINCT FROM a\.learner_membership_id/);
-  assert.match(route, /BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ/);
-  assert.match(route, /awarded_at >= \$4 AND awarded_at < \$5/);
-  assert.match(route, /submitted_at >= \$4 AND submitted_at < \$5/);
-  assert.match(route, /v\.submitted_at >= \$4 AND v\.submitted_at < \$5/);
-  assert.match(route, /r\.created_at >= \$4 AND r\.created_at < \$5/);
+test("student and mentor reports use single-company currentUser() auth, read-only snapshot, and parameterized learner scoping", () => {
+  assert.match(route, /const user = await currentUser\(\)/);
+  assert.match(route, /if \(!user\)[\s\S]*status:\s*401/);
+  assert.match(route, /if \(user\.role !== "student" && user\.role !== "mentor"\)[\s\S]*status:\s*403/);
+  assert.match(route, /user\.role === "student"\s*\?\s*await getStudentReport\(client,\s*user\.id,\s*parsed\.range/);
+  assert.match(route, /await getMentorReport\(client,\s*parsed\.range/);
+  assert.match(route, /BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY/);
+  assert.match(route, /Cache-Control":\s*"private, no-store"/);
+  assert.match(route, /FROM dataquest\.dq_day_progress[\s\S]*WHERE learner_id = \$1/);
+  assert.match(route, /FROM dataquest\.dq_quiz_attempts[\s\S]*WHERE learner_id = \$1/);
+  assert.match(route, /WHERE l\.role = 'student'\s+AND l\.account_status = 'active'/);
+  assert.doesNotMatch(route, /request\.nextUrl\.searchParams\.get\(["']learnerId["']\)/);
   assert.match(route, /Completion dates are not stored/);
-  assert.match(route, /saved_days_in_range/);
+  assert.match(route, /savedDaysInRange/);
 });

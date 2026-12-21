@@ -1,51 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
-import { checkRateLimits } from "@/lib/rate-limit";
-import { isTrustedOrigin } from "@/lib/csrf";
-import { readJsonObject } from "@/lib/request-body";
-
-export const runtime = "nodejs";
-
-const response = (status = 200, headers?: HeadersInit) => NextResponse.json(
-  {
-    ok: true,
-    message: "Accounts are provided by your company administrator. Contact them to request access.",
-  },
-  {
-    status,
-    headers: { "Cache-Control": "no-store", ...headers },
-  },
-);
-
-/**
- * Public account self-registration is disabled for this private company LMS.
- * This endpoint remains as a safe compatibility response for existing links,
- * but it never reads account identifiers or writes to the database.
- */
-export async function POST(request: NextRequest) {
-  if (!isTrustedOrigin(request.headers.get("origin"))) {
-    return NextResponse.json(
-      { error: "Forbidden." },
-      { status: 403, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  const rateLimit = await checkRateLimits(request, [
-    { name: "account-request-ip", requests: 5, window: "1 h" },
-  ]);
-  if (rateLimit.status === "unavailable") return response(503);
-  if (rateLimit.status === "rate_limited") {
-    return response(429, { "Retry-After": String(rateLimit.retryAfterSeconds) });
-  }
-
-  // Keep the legacy endpoint bounded and require the former JSON request
-  // shape, while ignoring all submitted fields and returning no account data.
-  const parsed = await readJsonObject(request, 8 * 1024);
-  if (!parsed.ok) {
-    return NextResponse.json(
-      { error: parsed.error },
-      { status: parsed.status, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  return response();
+import { NextRequest,NextResponse } from "next/server";
+import { pool } from "@/lib/db";
+import { hashPassword } from "@/lib/auth";
+export const runtime="nodejs";
+export async function POST(req:NextRequest){
+ const b=await req.json();const name=String(b.name??"").trim().slice(0,100);const email=String(b.email??"").trim().toLowerCase();const phone=String(b.phone??"").trim().slice(0,32);const password=String(b.password??"");
+ if(name.length<2||!/^\S+@\S+\.\S+$/.test(email)||phone.length<7||password.length<12)return NextResponse.json({error:"Enter your name, a valid email, phone number, and a password of at least 12 characters."},{status:400});
+ try{await pool.query(`INSERT INTO dataquest.dq_learners(email,full_name,phone,role,password_hash,account_status) VALUES($1,$2,$3,'student',$4,'pending')`,[email,name,phone,hashPassword(password)]);return NextResponse.json({ok:true,message:"Your account request was sent to the mentor for approval."},{status:201})}
+ catch(e){if((e as {code?:string})?.code==="23505")return NextResponse.json({error:"An account or request already exists for this email."},{status:409});console.error("Student account request failed",e);return NextResponse.json({error:"Could not submit the account request."},{status:503})}
 }

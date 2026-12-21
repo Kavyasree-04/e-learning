@@ -1,0 +1,274 @@
+[
+  {
+    "day": 50,
+    "summary": "Descriptive statistics boil down a dataset into two core summaries: where the center lies (mean, median, mode) and how spread out the values are (range, variance, standard deviation, IQR). Knowing which measure fits symmetric vs. skewed data prevents misleading averages.",
+    "sections": [
+      {
+        "heading": "Measures of Center: Mean, Median, and Mode",
+        "body": "The Mean is the arithmetic average (sum divided by count). The Median is the exact middle value when numbers are sorted (average of the two middle values if count is even). The Mode is the most frequent value (useful for categories or discrete counts). For symmetric data without outliers, mean and median sit close together; for skewed data like salaries or order values, one CEO or whale customer pulls the mean way up while the median represents the typical person fairly."
+      },
+      {
+        "heading": "Measures of Spread: Range, Variance, SD, and IQR",
+        "body": "Two teams can both average Rs 50,000 while one pays everyone Rs 48k–52k and the other pays Rs 15k–150k! Spread measures capture that variation: Range = max - min (sensitive to single outliers); Variance averages squared deviations from the mean; Standard Deviation (SD) is the square root of variance (back in original units like rupees or minutes); and IQR = Q3 - Q1 measures the middle 50% spread robustly."
+      },
+      {
+        "heading": "Percentiles and Skewness",
+        "body": "The p-th percentile is the value below which p% of observations fall—so the 50th percentile is the median, 25th is Q1, and 75th is Q3. Product teams love the 95th or 99th percentile (p95 delivery time = 52 minutes) because averages hide slow worst-case experiences. Positive (right) skew stretches toward high values (mean > median); negative (left) skew stretches toward low values (mean < median)."
+      },
+      {
+        "heading": "Population vs. Sample Formulas",
+        "body": "When computing variance or standard deviation for an entire population of N items, divide squared deviations by N (NumPy default ddof=0). When estimating from a sample of n items, divide by n - 1 (Bessel's correction, pandas .std() default ddof=1) to avoid slightly underestimating true spread."
+      }
+    ],
+    "example": {
+      "title": "Why 'Average Salary' Misleads When One Executive Earns More",
+      "scenario": "5 team members earn [30k, 32k, 35k, 38k, 315k]. Should you report Mean or Median?",
+      "input": "Salaries (Rs thousands): [30, 32, 35, 38, 315]",
+      "steps": [
+        "Mean = (30 + 32 + 35 + 38 + 315) / 5 = 450 / 5 = Rs 90k (higher than 4 out of 5 people!).",
+        "Sorted middle value = Median = Rs 35k (accurately reflects the typical team member).",
+        "Spread: Range = 315 - 30 = 285k, whereas Q1 = 32k and Q3 = 38k -> IQR = 6k."
+      ],
+      "result": "Report Median = Rs 35k (IQR = 6k) instead of Mean = Rs 90k so skewed salaries aren't overstated."
+    },
+    "commonMistake": "Reporting only the arithmetic mean on skewed datasets (salaries, order values, page load times) without checking median, IQR, or p95.",
+    "keyTakeaways": [
+      "Use Mean + SD for roughly symmetric data; use Median + IQR for skewed data or outliers.",
+      "Percentiles (like p95) capture tail performance that averages hide.",
+      "Sample SD divides by n - 1 (pandas default); population SD divides by N (NumPy default).",
+      "Right skew: Mean > Median. Left skew: Mean < Median."
+    ]
+  },
+  {
+    "day": 51,
+    "summary": "Real variables follow recognizable probability distributions. Learning the normal bell curve, the 68-95-99.7 rule, and z-scores lets you spot unusual observations and compare numbers across completely different scales.",
+    "sections": [
+      {
+        "heading": "Common Distributions You Meet in Analytics",
+        "body": "A distribution shows what values occur and how often. Four classic shapes appear everywhere: Uniform (every outcome equally likely, like rolling a fair die), Binomial (count of successes in N yes/no trials, like 14 purchases out of 100 visitors), Poisson (count of rare arrivals per hour, like 6 support tickets/hour), and Normal (the symmetric bell curve centered on the mean)."
+      },
+      {
+        "heading": "The Normal Curve and the 68–95–99.7 Rule",
+        "body": "In a Normal distribution (mean μ, standard deviation σ), roughly 68% of values fall within ±1σ of the mean, 95% fall within ±2σ, and 99.7% fall within ±3σ. On a bell curve, probability equals area under the curve—so knowing how many standard deviations away a point lies immediately tells you how rare it is."
+      },
+      {
+        "heading": "Standardizing with Z-Scores",
+        "body": "A z-score measures how many standard deviations an observation x sits above or below the mean: z = (x - μ) / σ. Because z-scores strip away units, you can compare apples to oranges—for example, a student scoring 82 on Test A (mean 70, SD 6 -> z = +2.0) outperformed a student scoring 88 on Test B (mean 80, SD 8 -> z = +1.0)."
+      },
+      {
+        "heading": "Don't Assume Everything Is Normal",
+        "body": "Many business metrics—like customer spend, order delays, and wealth—are strongly right-skewed, NOT normal! Applying the 68-95-99.7 rule blindly to skewed data gives impossible negative lower bounds (e.g., negative delivery days) and mislabels valid tail users. Always plot a histogram first."
+      }
+    ],
+    "example": {
+      "title": "Using Z-Scores and the 68–95–99.7 Rule on Delivery Times",
+      "scenario": "Normal courier times have mean = 3.0 days and SD = 0.5 days. How unusual is a 4.5-day delivery?",
+      "input": "μ = 3.0 days | σ = 0.5 days | observed x = 4.5 days",
+      "steps": [
+        "95% of deliveries fall within μ ± 2σ -> [3.0 - 1.0, 3.0 + 1.0] = 2.0 to 4.0 days.",
+        "Compute z-score for x = 4.5: z = (4.5 - 3.0) / 0.5 = +3.0.",
+        "By 68-95-99.7, 99.7% lie within ±3σ, leaving only 0.3% outside—half (0.15%) above +3σ."
+      ],
+      "result": "A 4.5-day delivery (z = +3.0) sits in the slowest ~0.15% tail—worth flagging for courier review."
+    },
+    "commonMistake": "Assuming every column follows a normal bell curve and applying Mean ± 2×SD without plotting a histogram first.",
+    "keyTakeaways": [
+      "Normal distribution empirical rule: ~68% within ±1σ, ~95% within ±2σ, ~99.7% within ±3σ.",
+      "z = (x - μ) / σ converts any value into standard deviations from the mean.",
+      "Probability on a continuous curve equals area under the density curve.",
+      "Uniform, Binomial, and Poisson model equal outcomes, trial counts, and arrival counts."
+    ]
+  },
+  {
+    "day": 52,
+    "summary": "Probability gives us a mathematical language for uncertainty—helping analysts calculate conversion odds, conditional risks, expected business value, and long-run averages without falling for intuition traps.",
+    "sections": [
+      {
+        "heading": "Sample Space, Events, and Independence",
+        "body": "The sample space is the set of all possible outcomes (for one coin flip: {H, T}; for checkout: {Buy, Leave}), and every probability sits between 0 and 1, summing to 1 across all outcomes. Two events A and B are independent when knowing A happened does not change the chance of B (P(A and B) = P(A) × P(B)); otherwise they are dependent."
+      },
+      {
+        "heading": "Conditional Probability and Intuitive Bayes",
+        "body": "Conditional probability P(B | A) asks: 'Given that A already happened, what is the chance of B?' For example, P(Buy | Returning Visitor) is often 3x higher than overall P(Buy). Bayes' rule updates our prior belief when new evidence arrives: start from base rate P(Fraud), look at how much more likely the alert is on fraud vs. normal orders, and avoid ignoring base rates (the base-rate fallacy)."
+      },
+      {
+        "heading": "Expected Value and Law of Large Numbers",
+        "body": "Expected Value (EV) is the probability-weighted average payoff: sum(outcome_i × prob_i). Even if one single outcome cannot equal the EV (like a 10% chance of a Rs 2,000 sale giving EV = Rs 200 per visitor), the Law of Large Numbers guarantees that across thousands of independent visitors, the observed average converges close to Rs 200."
+      },
+      {
+        "heading": "Beating the Gambler's Fallacy",
+        "body": "If a fair coin lands Heads 5 times in a row, the 6th flip is STILL 50% Heads—coins have no memory! Believing an independent random streak is 'due to reverse' is the gambler's fallacy."
+      }
+    ],
+    "example": {
+      "title": "Conditional Conversion Rate and Expected Value per Visitor",
+      "scenario": "Out of 1,000 site visits, 200 are returning visitors (30 buy) and 800 are new visitors (16 buy). Average order profit is Rs 500.",
+      "input": "Returning: 30 / 200 = 15% buy | New: 16 / 800 = 2% buy | Profit per order = Rs 500",
+      "steps": [
+        "Overall P(Buy) = (30 + 16) / 1000 = 4.6%.",
+        "Conditional P(Buy | Returning) = 30 / 200 = 15% (7.5x higher than P(Buy | New) = 2%!).",
+        "Expected profit per returning visit = 0.15 × 500 + 0.85 × 0 = Rs 75 (vs. Rs 10 for a new visitor)."
+      ],
+      "result": "Knowing conditional probability lets marketing value a returning visitor at Rs 75 EV vs. Rs 10 EV for a new click."
+    },
+    "commonMistake": "Confusing P(A | B) with P(B | A) or ignoring the base rate when an alert triggers on a rare event (like 1% fraud).",
+    "keyTakeaways": [
+      "P(A and B) = P(A) × P(B) holds only when A and B are independent.",
+      "Conditional probability P(B | A) narrows the denominator down to cases where A occurred.",
+      "Expected Value = sum(probability × payoff); Law of Large Numbers stabilizes averages at scale.",
+      "Independent trials have no memory—avoid the gambler's fallacy."
+    ]
+  },
+  {
+    "day": 53,
+    "summary": "You rarely need to survey 2 million customers to learn what they think. Random sampling, understanding bias, and the Central Limit Theorem (CLT) explain why a well-chosen sample of 200–400 people gives remarkably accurate estimates.",
+    "sections": [
+      {
+        "heading": "Population vs. Sample and Sampling Methods",
+        "body": "The population is the entire group you care about (all 2 million Zenvo customers); a sample is the subset you observe. Simple Random Sampling gives everyone an equal chance. Stratified Sampling divides the population into key groups (e.g., North, South, East, West) and samples proportionally from each so tiny regions aren't missed. Convenience Sampling (asking only people who replied to an email or friends at work) is fast but biased."
+      },
+      {
+        "heading": "Common Sampling Biases",
+        "body": "A sample of 10,000 biased respondents is worse than 200 random respondents! Watch for Selection Bias (surveying only app users who opened today misses churned users), Non-response Bias (only angry or super-happy customers fill out optional forms), and Survivorship Bias (studying only surviving companies ignores failed ones)."
+      },
+      {
+        "heading": "Sampling Distribution and Standard Error (SE)",
+        "body": "If you draw many random samples of size n, each sample's mean varies slightly around the true population mean. The standard deviation of those sample means is the Standard Error: SE = s / sqrt(n). Notice the square root! To cut error in HALF, you must quadruple sample size (4 × n)."
+      },
+      {
+        "heading": "The Central Limit Theorem (CLT)",
+        "body": "Here is statistics' superpower: even if the underlying population is strongly skewed (like order values), the distribution of sample MEANS approaches a Normal bell curve centered on the true population mean as sample size n grows (typically n >= 30)! That is why confidence intervals and t-tests work on real business data."
+      }
+    ],
+    "example": {
+      "title": "How Sample Size Shrinks Standard Error",
+      "scenario": "Order value has SD = Rs 600. Compare the Standard Error of a sample of n = 100 vs. n = 400 orders.",
+      "input": "s = 600 | Sample A: n = 100 | Sample B: n = 400",
+      "steps": [
+        "For n = 100: SE = 600 / sqrt(100) = 600 / 10 = Rs 60.",
+        "For n = 400: SE = 600 / sqrt(400) = 600 / 20 = Rs 30.",
+        "By CLT, sample means cluster normally around the true mean with spread ±SE."
+      ],
+      "result": "Quadrupling n from 100 to 400 cuts Standard Error in half (from Rs 60 to Rs 30)."
+    },
+    "commonMistake": "Thinking a bigger biased sample fixes bias (e.g., surveying 50,000 voluntary Twitter poll voters still doesn't represent all buyers).",
+    "keyTakeaways": [
+      "Random and stratified samples represent populations fairly; convenience samples introduce bias.",
+      "Bigger sample size does NOT cure selection or non-response bias.",
+      "Standard Error SE = s / sqrt(n) shrinks with sqrt(n).",
+      "Central Limit Theorem: sample means become approximately Normal as n increases (>= ~30)."
+    ]
+  },
+  {
+    "day": 54,
+    "summary": "Ice-cream sales and sunburns rise together every July, yet ice cream does not cause sunburn. Distinguishing correlation from causation—and spotting confounders and reverse causality—keeps analysts from recommending useless or harmful actions.",
+    "sections": [
+      {
+        "heading": "Pearson vs. Spearman Correlation",
+        "body": "Pearson correlation (r, from -1 to +1) measures the strength and direction of a STRAIGHT-LINE relationship between two numeric variables. Spearman rank correlation (rho) ranks values first, so it captures monotonic curved relationships (always rising or falling) and resists extreme outliers. r = 0 means no linear trend, though a U-shaped curve can still exist—always plot a scatter plot!"
+      },
+      {
+        "heading": "Why Correlation Does Not Imply Causation",
+        "body": "When X and Y correlate, four explanations are possible: 1) X causes Y; 2) Y causes X (reverse causality—e.g., more police in high-crime areas); 3) A third Confounder Z causes BOTH X and Y (summer heat drives both ice-cream sales and sunburn; loyal buyers both use dark mode and spend more); or 4) Pure coincidence (spurious correlation across many tested pairs)."
+      },
+      {
+        "heading": "Simpson's Paradox in Observational Data",
+        "body": "A confounder can even reverse the sign of a relationship when groups are combined! Always check whether a hidden subgroup variable (like customer tier, city, or device) explains away an apparent observational correlation."
+      },
+      {
+        "heading": "Why Controlled Experiments (A/B Tests) Matter",
+        "body": "Observational data struggles to separate confounders cleanly. Randomly assigning half of users to Treatment (new feature) and half to Control balances BOTH known and unknown confounders across groups—turning correlation into trustworthy causal evidence."
+      }
+    ],
+    "example": {
+      "title": "Spotting a Confounder Behind a 'Golden Feature'",
+      "scenario": "Observational data shows users who turned on 'Wishlist' spend 3x more than users who didn't (r = +0.55).",
+      "input": "Wishlist users average spend = Rs 3,600 | Non-wishlist average = Rs 1,200",
+      "steps": [
+        "Ask: Does clicking Wishlist CAUSE people to spend 3x more, or is there a confounder?",
+        "Confounder: High-intent repeat shoppers naturally explore more site features AND spend more.",
+        "To test causality: run a randomized A/B test promoting Wishlist to half of new users and measure total spend."
+      ],
+      "result": "Prevents executives from assuming a feature button magically creates 3x revenue."
+    },
+    "commonMistake": "Seeing r = +0.65 in historical logs and telling leadership 'If we force every user to do X, revenue will rise 65%.'",
+    "keyTakeaways": [
+      "Pearson r measures linear fit (-1 to +1); Spearman handles monotonic curves and outliers.",
+      "Always inspect a scatter plot—Anscombe's Quartet proves identical r can hide totally different shapes.",
+      "Check for confounders (Z -> X and Z -> Y), reverse causality, and spurious coincidence.",
+      "Randomized experiments (A/B tests) isolate true causal effects."
+    ]
+  },
+  {
+    "day": 55,
+    "summary": "Week 8 Boss Review ties together foundational statistics: choosing mean vs. median and SD vs. IQR, interpreting the normal curve and z-scores, applying conditional probability and expected value, understanding sampling and CLT, and separating correlation from causation.",
+    "sections": [
+      {
+        "heading": "Center, Spread, and Distributions",
+        "body": "Use Median and IQR for skewed business data; Mean and SD for symmetric data. On a Normal bell curve, remember 68–95–99.7% and z = (x - μ) / σ."
+      },
+      {
+        "heading": "Probability, Sampling, and CLT",
+        "body": "Compute conditional probabilities carefully, weigh decisions with Expected Value, protect against selection/survivorship bias, and apply Standard Error (s / sqrt(n)) and the Central Limit Theorem."
+      },
+      {
+        "heading": "Correlation vs. Causation",
+        "body": "Always plot scatter plots alongside Pearson/Spearman correlation, hunt for confounders before claiming cause, and rely on randomized experiments to establish causality."
+      }
+    ],
+    "example": {
+      "title": "Week 8 Quick Formula & Concept Check",
+      "scenario": "A sample of n = 25 orders has mean Rs 500 and sample SD Rs 100.",
+      "input": "n = 25 | mean = 500 | s = 100",
+      "steps": [
+        "Standard Error of the mean = 100 / sqrt(25) = 100 / 5 = Rs 20.",
+        "Individual z-score for an Rs 700 order = (700 - 500) / 100 = +2.0 SD.",
+        "To halve SE from Rs 20 to Rs 10, sample size must quadruple to n = 100."
+      ],
+      "result": "Cleanly connects SD, z-scores, and Standard Error."
+    },
+    "commonMistake": "Confusing Standard Deviation (spread of individual data points) with Standard Error (uncertainty of the sample mean), or claiming causality from observational r.",
+    "keyTakeaways": [
+      "Median + IQR resist skew; Mean + SD fit symmetric data.",
+      "z-score measures individual distance in SDs; SE = s / sqrt(n) measures sample-mean precision.",
+      "CLT makes sample means approximately normal for large n.",
+      "Confounders explain most surprising observational correlations."
+    ]
+  },
+  {
+    "day": 56,
+    "summary": "Week 8's project applies descriptive statistics, sampling critique, subgroup comparisons, and honest correlation checks to analyze Zenvo's customer satisfaction survey and deliver clear product recommendations.",
+    "sections": [
+      {
+        "heading": "Auditing Survey Representativeness First",
+        "body": "Before summarizing survey ratings, ask: Who actually responded? Compare respondent demographics (region, plan tier, tenure) against Zenvo's full customer base to detect non-response or selection bias—and report any gap transparently."
+      },
+      {
+        "heading": "Analyzing Likert Scales & Skewed Metrics Properly",
+        "body": "Satisfaction scores (1–5) are ordinal and often clustered—report BOTH distribution shares (% Top-2 Box: 4 or 5 stars, % Detractors: 1–2 stars) and median/mean with sample sizes (n), plus confidence-aware comparisons across customer segments."
+      },
+      {
+        "heading": "Separating Real Drivers from Noise",
+        "body": "Cross-tabulate pain points (delivery delay, app speed, support wait) against satisfaction scores using Spearman correlation and grouped boxplots, check for confounders (e.g., new vs. long-term buyers), and turn top pain points into 3 prioritized recommendations."
+      }
+    ],
+    "example": {
+      "title": "Top-2-Box Survey Summary vs. Misleading Mean",
+      "scenario": "100 respondents rate checkout 1–5: 60 give 5★, 10 give 4★, 30 give 1★ (polarized!).",
+      "input": "Scores: 60×(5) + 10×(4) + 30×(1) = 370 / 100 -> Mean = 3.7",
+      "steps": [
+        "Mean alone (3.7) makes checkout look 'moderately okay' and hides polarization!",
+        "Report distribution shares: 70% satisfied (4–5★) and 30% very unhappy (1★) with almost nobody in the middle.",
+        "Slice that 1★ group by payment method -> 85% of 1★ ratings came from UPI failures!"
+      ],
+      "result": "Pinpoints a broken UPI checkout step instead of falsely declaring '3.7/5 is fine'."
+    },
+    "commonMistake": "Reporting only a single mean score on polarized survey ratings without checking the full 1–5 distribution or respondent bias.",
+    "keyTakeaways": [
+      "Compare survey respondents against the full customer population to spot bias.",
+      "Report 1–5 rating distributions (% 4–5★ vs. % 1–2★) alongside averages and sample counts.",
+      "Slice pain points by segment to uncover actionable root causes.",
+      "Never claim causation from observational survey correlations without caveats."
+    ]
+  }
+]

@@ -1,0 +1,274 @@
+[
+  {
+    "day": 57,
+    "summary": "A single sample average like 'AOV = Rs 1,240' hides how uncertain that estimate is. Confidence Intervals pair a point estimate with a Margin of Error so stakeholders know the plausible range around the true population value.",
+    "sections": [
+      {
+        "heading": "Point Estimates vs. Confidence Intervals",
+        "body": "A point estimate is one number from a sample (mean = Rs 1,240). Because another random sample of 400 orders might yield Rs 1,210 or Rs 1,275, we add a Margin of Error: Interval = Point Estimate ± Margin of Error (for example, Rs 1,240 ± Rs 50, i.e., [1,190, 1,290])."
+      },
+      {
+        "heading": "Standard Error, t-Distribution, and Width",
+        "body": "For means, Margin of Error = t* × (s / sqrt(n)) = t* × SE. When n is large, t* for 95% confidence is roughly 1.96 (about 2); when n is small (< 30) and population σ is unknown, the t-distribution has slightly heavier tails than the normal z-curve, making t* slightly wider to account for extra uncertainty. Notice two things widen or narrow a CI: higher confidence (99% vs. 95%) widens it, while larger sample size n narrows it by sqrt(n)!"
+      },
+      {
+        "heading": "What a 95% Confidence Interval Actually Means",
+        "body": "Be precise in interviews: the true population mean is a fixed number—it isn't bouncing around! A 95% CI means that if we repeated the random sampling process 100 times and built 100 intervals, about 95 of those intervals would capture the true population mean. Saying 'there is a 95% probability the true mean is inside this specific calculated interval' is technically inaccurate (frequentist interpretation)."
+      },
+      {
+        "heading": "Bootstrapping When Data Is Skewed or Complex",
+        "body": "What if you want a 95% CI for the MEDIAN (not the mean) on skewed order data? Bootstrapping resamples your sample WITH replacement 1,000–5,000 times, computes the median on each resample, and takes the 2.5th and 97.5th percentiles—giving an intuitive empirical 95% CI without needing any normality formula!"
+      }
+    ],
+    "example": {
+      "title": "Computing a 95% Confidence Interval for Average Order Value",
+      "scenario": "A random sample of n = 400 orders has sample mean = Rs 1,240 and sample SD = Rs 500.",
+      "input": "n = 400 | x̄ = 1240 | s = 500 | t* ≈ 1.96 for 95% CI",
+      "steps": [
+        "Calculate Standard Error: SE = 500 / sqrt(400) = 500 / 20 = Rs 25.",
+        "Calculate Margin of Error: ME = 1.96 × 25 = Rs 49.",
+        "Construct 95% CI: 1240 ± 49 -> [Rs 1,191, Rs 1,289]."
+      ],
+      "result": "We estimate true AOV is Rs 1,240 with a 95% CI of [Rs 1,191, Rs 1,289]—narrow enough to make pricing decisions."
+    },
+    "commonMistake": "Saying 'there is a 95% chance the true mean falls inside [1191, 1289]', or forgetting that cutting CI width in half requires 4× more samples.",
+    "keyTakeaways": [
+      "CI = Point Estimate ± (critical value × Standard Error).",
+      "Larger n narrows the CI by sqrt(n); higher confidence level (99% vs. 95%) widens it.",
+      "Use the t-distribution when population SD is unknown (especially small n).",
+      "Bootstrapping builds CIs for medians, ratios, and skewed metrics via resampling with replacement."
+    ]
+  },
+  {
+    "day": 58,
+    "summary": "Hypothesis testing gives us a structured courtroom-style rule to decide whether an observed difference (like a new checkout page's higher AOV) reflects a real effect or just random sampling luck.",
+    "sections": [
+      {
+        "heading": "Null (H0) and Alternative (H1) Hypotheses",
+        "body": "The Null Hypothesis (H0) represents 'no change / no difference / status quo' (for example, μ_new = μ_old). The Alternative Hypothesis (H1) states what we are testing for (μ_new != μ_old for two-tailed, or μ_new > μ_old for one-tailed). Always prefer a two-tailed test unless you have an airtight pre-test reason to ignore differences in the opposite direction—because a new feature can accidentally hurt conversion too!"
+      },
+      {
+        "heading": "Test Statistic and p-Value",
+        "body": "A test statistic (like a t-statistic) measures how many Standard Errors apart your sample result sits from H0: t = (observed difference) / SE. The p-value asks: 'Assuming H0 were actually true (zero real difference), how likely is it to see a difference at least as extreme as ours purely by random luck?' Small p-values (typically p < α = 0.05) provide strong evidence against H0, so we REJECT H0."
+      },
+      {
+        "heading": "Why We Never 'Accept H0'",
+        "body": "If p = 0.28 (greater than 0.05), we do NOT say 'we proved H0 is true / there is zero difference'. Absence of evidence is not evidence of absence—maybe your sample was just too small! Say 'we fail to reject H0: there is insufficient evidence of a difference.'"
+      },
+      {
+        "heading": "One-Sample, Two-Sample, and Paired t-Tests",
+        "body": "Use a one-sample t-test to compare one group against a fixed benchmark (is mean delivery != 3.0 days?); an independent two-sample t-test (Welch's t-test by default in scipy.stats.ttest_ind(..., equal_var=False)) to compare two separate groups (Checkout A vs. Checkout B); and a paired t-test when the exact same users are measured before and after."
+      }
+    ],
+    "example": {
+      "title": "Testing Whether Checkout B Raised Average Order Value",
+      "scenario": "Control (n=500) averages Rs 1,200; Variant B (n=500) averages Rs 1,260; Welch's t-test gives t = 2.45, p = 0.014.",
+      "input": "H0: μ_B = μ_A | H1: μ_B != μ_A | α = 0.05 | p = 0.014",
+      "steps": [
+        "Set hypotheses and α = 0.05 BEFORE looking at results.",
+        "Run two-sample Welch's t-test -> t = 2.45, p = 0.014.",
+        "Compare p (0.014) < α (0.05) -> Reject H0."
+      ],
+      "result": "Statistically significant evidence (p = 0.014) that Variant B changed AOV (+Rs 60 per order)."
+    },
+    "commonMistake": "Saying 'the p-value is the probability H0 is true' or 'we accept H0' when p > 0.05.",
+    "keyTakeaways": [
+      "H0 assumes no real effect; we test whether sample data is too unlikely under H0.",
+      "p-value = probability of seeing results at least this extreme IF H0 were true.",
+      "Use two-tailed tests by default so unexpected negative regressions aren't missed.",
+      "Never say 'accept H0'—say 'fail to reject H0'."
+    ]
+  },
+  {
+    "day": 59,
+    "summary": "A tiny p-value does not automatically mean a feature is worth shipping! Understanding Type I & Type II errors, statistical power, practical significance, and p-hacking protects teams from false discoveries and wasted engineering effort.",
+    "sections": [
+      {
+        "heading": "Type I Error (α) vs. Type II Error (β) and Power",
+        "body": "Four outcomes exist when testing H0. A Type I Error (False Positive, probability α usually 0.05) happens when H0 is actually true (the button changed nothing), yet random noise gives p < 0.05 and you wrongly ship a useless change. A Type II Error (False Negative, probability β) happens when a real improvement exists, yet your test misses it (p >= 0.05). Statistical Power (1 - β, commonly targeted at 80%) is the probability of detecting a real effect of a meaningful size."
+      },
+      {
+        "heading": "What Drives Statistical Power?",
+        "body": "Higher power (fewer missed wins) comes from three things: larger sample size n, larger true effect size (a +20% jump is much easier to detect than a +0.5% nudge), and lower data variance/noise. Running an underpowered test with tiny n wastes time because real improvements fail to hit p < 0.05."
+      },
+      {
+        "heading": "Statistical vs. Practical Significance",
+        "body": "With 2 million users in an A/B test, even a tiny Rs 2 increase in order value can achieve p = 0.0001 ('statistically significant')! Always inspect the effect size and confidence interval: if engineering maintenance costs Rs 50 lakh to gain Rs 2 per order, it is statistically significant yet practically worthless."
+      },
+      {
+        "heading": "Multiple Testing and p-Hacking",
+        "body": "At α = 0.05, 1 in 20 completely useless tests will look 'significant' purely by luck. Testing 20 subgroups or metrics and cherry-picking the one p = 0.03 result—or peeking at results every morning and stopping the moment p dips below 0.05—is called p-hacking and explodes false positives. Pre-register primary metrics or apply corrections like Bonferroni (α / k)."
+      }
+    ],
+    "example": {
+      "title": "Statistically Significant Yet Practically Useless",
+      "scenario": "A test with n = 500,000 per group finds a new badge raises AOV by Rs 1.50 (95% CI: [Rs 0.80, Rs 2.20], p = 0.0001).",
+      "input": "p = 0.0001 | Lift = +Rs 1.50 on Rs 1,500 AOV (+0.1%)",
+      "steps": [
+        "Check statistical significance: p = 0.0001 < 0.05 -> real tiny effect, not random noise.",
+        "Check practical significance: +0.1% lift adds minimal net profit compared to dev & UX complexity.",
+        "Decision: Do not ship unless zero-cost; focus effort on higher-impact Minimum Detectable Effect (MDE) bets."
+      ],
+      "result": "Saves engineering bandwidth by separating p-value certainty from business value."
+    },
+    "commonMistake": "Checking only whether p < 0.05 without inspecting effect size / confidence interval, or p-hacking by peeking daily and slicing 20 subgroups after the fact.",
+    "keyTakeaways": [
+      "Type I error (α): false alarm when H0 is true; Type II error (β): missing a real effect.",
+      "Power (1 - β, usually >= 80%) rises with larger sample size n and larger effect size.",
+      "Huge N makes tiny effects statistically significant—always check practical business impact.",
+      "Avoid p-hacking: commit to primary metric, sample size, and end date up front."
+    ]
+  },
+  {
+    "day": 60,
+    "summary": "A/B testing is the industry engine for product decisions—comparing Checkout A vs. Checkout B fairly via randomization, pre-calculated sample sizes, guardrail metrics, and strict stopping rules.",
+    "sections": [
+      {
+        "heading": "Designing a Clean A/B Test",
+        "body": "Follow five disciplined steps before launching: 1) Write a falsifiable hypothesis naming metric + expected direction; 2) Choose ONE Primary Success Metric (e.g., checkout conversion rate) plus Guardrail Metrics (page load time, refund rate, error rate) to make sure conversion gains don't break stability; 3) Randomize cleanly at the right unit (usually user_id so one person never sees Version A on phone and Version B on laptop)."
+      },
+      {
+        "heading": "Sample Size, Duration, and Novelty Effects",
+        "body": "Calculate required sample size BEFORE starting using baseline rate, Minimum Detectable Effect (MDE), α = 0.05, and power = 80%. Run the test for at least 1–2 full weekly cycles (7 or 14 days) so weekday/weekend shopper differences balance out—and watch for Novelty Effects where curious users click a flashy new button in Week 1 before dropping back to normal."
+      },
+      {
+        "heading": "Analyzing Conversion Rates (Proportions Z-Test)",
+        "body": "For binary outcomes like conversion (converted / visitors), compare variant vs. control with a two-proportion z-test (or Chi-square), inspect the absolute & relative lift with its 95% CI, and verify Sample Ratio Mismatch (SRM)—if you configured a 50/50 split and got 52,000 vs. 48,000 visitors, something broke in randomization!"
+      },
+      {
+        "heading": "Decision Rules and Never Peeking Early",
+        "body": "Wait until the planned sample size/date arrives before deciding! Peeking every day and stopping early when p < 0.05 inflates false positives from 5% to 25%+. Ship only when primary metric improves significantly (and practically) AND no guardrail metric regresses."
+      }
+    ],
+    "example": {
+      "title": "Evaluating Checkout A vs. Checkout B End-to-End",
+      "scenario": "A 14-day 50/50 A/B test ran to full planned size (10,000 users each).",
+      "input": "Control A: 1,000 / 10,000 (10.0%) | Variant B: 1,120 / 10,000 (11.2%)\np = 0.0058 | Guardrail (Page Error Rate): A=0.4%, B=0.4%",
+      "steps": [
+        "SRM check: 10,000 vs. 10,000 (50.0% / 50.0%) -> randomization healthy.",
+        "Primary metric: +1.2 percentage points (+12% relative lift), two-proportion z-test p = 0.0058 < 0.05.",
+        "Guardrails: Error rate and refund rate stayed unchanged."
+      ],
+      "result": "Clear Ship decision: +1.2 pp conversion lift, statistically significant, no SRM or guardrail regression."
+    },
+    "commonMistake": "Peeking at p-values mid-week and stopping an A/B test early the moment p dips below 0.05, or ignoring Sample Ratio Mismatch.",
+    "keyTakeaways": [
+      "Pre-define Primary Metric, Guardrail Metrics, MDE, sample size, and full-week duration.",
+      "Check Sample Ratio Mismatch (SRM) before trusting any test result.",
+      "Never peek and stop early—Wait until planned sample size completes.",
+      "Ship only when lift is statistically significant, practically worthwhile, and guardrails stay safe."
+    ]
+  },
+  {
+    "day": 61,
+    "summary": "What when you want to test relationships between two categorical variables (City vs. Payment Mode) or compare averages across 3 or more groups (4 Courier Partners)? Chi-square and one-way ANOVA handle these cleanly without inflating false alarms.",
+    "sections": [
+      {
+        "heading": "Chi-Square Test of Independence",
+        "body": "When both variables are categorical—such as City (Hyd, Pune, Kochi) and Preferred Payment Mode (UPI, Card, COD)—build a contingency table of observed counts. The Chi-Square test compares Observed counts (O) against Expected counts (E) under the null hypothesis of independence: sum((O - E)^2 / E). Large differences yield a small p-value, showing payment preferences genuinely differ across cities. Ensure expected counts per cell are generally >= 5."
+      },
+      {
+        "heading": "Why Not Run Repeated Pairwise t-Tests Across 4 Groups?",
+        "body": "Suppose you want to compare delivery times across 4 couriers (A, B, C, D). Comparing every pair requires 6 separate t-tests (A-B, A-C, A-D, B-C, B-D, C-D). Even if all 4 couriers are identical, running 6 tests at α = 0.05 pushes your overall chance of at least one false positive up to ~26%! For 5 groups (10 pairs), it hits ~40%."
+      },
+      {
+        "heading": "One-Way ANOVA and the F Statistic",
+        "body": "One-way ANOVA tests all group means simultaneously in one single test (H0: μ1 = μ2 = μ3 = μ4). Its F statistic compares Between-Group variance (how far group means sit from the grand mean) divided by Within-Group variance (normal noise inside each group). A large F and p < 0.05 tells you at least ONE group mean differs from the others."
+      },
+      {
+        "heading": "Post-Hoc Tests and Non-Parametric Alternatives",
+        "body": "ANOVA only tells you 'not all groups are equal'—it doesn't say WHICH pairs differ! After a significant ANOVA, run a post-hoc test like Tukey's HSD (which adjusts for multiple comparisons automatically) to pinpoint exact differing pairs. If data is heavily skewed with tiny groups, use non-parametric Kruskal-Wallis instead of ANOVA (and Mann-Whitney U instead of a two-sample t-test)."
+      }
+    ],
+    "example": {
+      "title": "Testing Payment Preference by City and Courier Speeds",
+      "scenario": "Check if UPI usage differs across Pune vs. Kochi, and whether 3 couriers differ in delivery days.",
+      "input": "Contingency table (Pune vs Kochi × UPI/Card): Chi-square = 18.4, p = 0.0001\nANOVA across 3 couriers: F = 9.2, p = 0.0002",
+      "steps": [
+        "Chi-square p = 0.0001 < 0.05 -> Reject independence: payment preferences differ meaningfully by city.",
+        "ANOVA F = 9.2, p = 0.0002 < 0.05 -> Reject equal means: at least one courier differs in speed.",
+        "Follow up ANOVA with Tukey's HSD -> reveals Courier C is significantly slower than A and B (A and B tie)."
+      ],
+      "result": "Clean multi-group inference with controlled false-positive error."
+    },
+    "commonMistake": "Running 6–10 separate pairwise t-tests instead of one-way ANOVA + post-hoc Tukey HSD, inflating false positives.",
+    "keyTakeaways": [
+      "Chi-square tests independence between two categorical variables using Observed vs. Expected counts.",
+      "ANOVA tests 3+ group means together via F = Between-group variance / Within-group variance.",
+      "Follow a significant ANOVA with Tukey's HSD post-hoc test to identify which pairs differ.",
+      "Use Kruskal-Wallis / Mann-Whitney U when normality/skew assumptions break badly on small samples."
+    ]
+  },
+  {
+    "day": 62,
+    "summary": "Week 9 Boss Review connects the full inferential statistics toolkit: confidence intervals, null vs. alternative hypotheses, p-values, Type I/II errors, statistical power, A/B testing guardrails, and Chi-square / ANOVA.",
+    "sections": [
+      {
+        "heading": "Confidence Intervals & Hypothesis Logic",
+        "body": "Remember CI = Estimate ± t* × SE, and why 95% confidence describes the long-run sampling procedure rather than a moving true parameter. Frame clear two-tailed H0/H1 tests, interpret p-values accurately as P(data >= extreme | H0), and never claim 'we accept H0'."
+      },
+      {
+        "heading": "Errors, Power, and Practical Impact",
+        "body": "Balance Type I (α false positive) and Type II (β false negative) errors, ensure sufficient sample size for 80% power, refuse to peek/p-hack, and always weigh practical lift against statistical significance."
+      },
+      {
+        "heading": "A/B Testing, Chi-Square, and ANOVA",
+        "body": "Check Sample Ratio Mismatch (SRM) and guardrails in A/B tests; use Chi-square for two categorical variables and ANOVA + Tukey's HSD (not repeated t-tests) for 3+ group means."
+      }
+    ],
+    "example": {
+      "title": "Week 9 Diagnostic Decision Check",
+      "scenario": "A teammate says: 'Checkout B got p = 0.04 on Day 2 (400 users vs 320 users in A), let's stop and ship!'",
+      "input": "Day 2 of planned 14-day test | 400 vs 320 split (55.6% vs 44.4%!) | p = 0.04",
+      "steps": [
+        "Spot Error 1 (SRM): 400 vs 320 violates 50/50 split—randomization or tracking is broken!",
+        "Spot Error 2 (Peeking): Stopping on Day 2 violates planned sample size and misses weekend behavior.",
+        "Fix tracking bug, restart clean 50/50 test, and run full 14 days."
+      ],
+      "result": "Prevents shipping on a broken, peeked experiment."
+    },
+    "commonMistake": "Misinterpreting p-values as P(H0 is true), running multiple t-tests instead of ANOVA, or stopping an A/B test on Day 2.",
+    "keyTakeaways": [
+      "p-value assumes H0 is true—it is NOT the probability H0 is true.",
+      "Type I = false positive (α); Power = 1 - β = true positive detection rate.",
+      "Check SRM and full-week cycles before concluding any A/B test.",
+      "Chi-square for categorical pairs; ANOVA + Tukey HSD for 3+ group means."
+    ]
+  },
+  {
+    "day": 63,
+    "summary": "Week 9's capstone asks you to write a crisp, executive A/B Test Decision Memo—evaluating conversion, revenue, guardrails, and statistical validity to recommend Ship, Hold, or Rerun with clear evidence.",
+    "sections": [
+      {
+        "heading": "Pre-Decision Sanity Checks (SRM & Guardrails)",
+        "body": "Before celebrating a lift, verify three prerequisites: 1) Sample Ratio Mismatch (did traffic split as planned, e.g. 50/50?); 2) Full planned duration/sample size reached (no early peeking, covers weekday + weekend mix); 3) Guardrail metrics (page latency, checkout errors, refunds/cancellations) stayed healthy."
+      },
+      {
+        "heading": "When to Recommend Ship, Hold, or Rerun",
+        "body": "Recommend SHIP when primary metric improves both statistically (p < 0.05) and practically (worth engineering cost) with healthy SRM and guardrails. Recommend HOLD (don't ship) when primary metric shows no meaningful lift or hurts guardrails cleanly. Recommend RERUN when a bug, tracking gap, SRM failure, or severely underpowered early stop invalidated the experiment."
+      },
+      {
+        "heading": "Writing an Executive Decision Memo",
+        "body": "Put your clear verdict right in Line 1 ('Recommendation: SHIP Variant B'). Follow with a compact results table (Control vs. Variant: n, metric, absolute & relative lift, 95% CI, p-value), guardrail summary, risks/novelty caveats, and next monitoring steps."
+      }
+    ],
+    "example": {
+      "title": "Sample Decision Memo Summary Table",
+      "scenario": "Variant B simplified checkout steps over 14 days (n = 25,000 each).",
+      "input": "Primary (Conversion): A=8.0%, B=8.8% (+0.8 pp, 95% CI [+0.3, +1.3], p=0.002)\nSecondary (AOV): A=Rs 1,100, B=Rs 1,095 (p=0.68)\nGuardrail (Errors): A=0.3%, B=0.3%",
+      "steps": [
+        "SRM check: 25,012 vs. 24,988 -> p = 0.91 (clean 50/50 split).",
+        "Primary conversion rose +0.8 pp (+10% relative lift, p = 0.002) with zero AOV drop and zero error spike.",
+        "Project annual impact: +0.8 pp across monthly traffic adds ~Rs 1.8 crore annual revenue."
+      ],
+      "result": "Verdict: SHIP Variant B to 100% of users and monitor 14-day post-launch refund rate."
+    },
+    "commonMistake": "Burying the Ship/Hold/Rerun verdict on page 3 after formulas, or recommending 'Ship' when SRM failed or a guardrail metric degraded.",
+    "keyTakeaways": [
+      "Lead your memo with the explicit Ship / Hold / Rerun decision.",
+      "Verify SRM, test duration, and guardrails before trusting p-values.",
+      "Present lift alongside 95% Confidence Interval, p-value, and business revenue impact.",
+      "Recommend 'Rerun' whenever randomization (SRM) or instrumentation broke."
+    ]
+  }
+]
