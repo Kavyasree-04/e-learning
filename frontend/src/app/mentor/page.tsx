@@ -34,6 +34,7 @@ import {
   CohortLearnerPerformanceChart,
 } from "@/components/MentorAnalyticsCharts";
 import MentorSubmissionsPanel from "@/components/MentorSubmissionsPanel";
+import MentorDevicesPanel from "@/components/MentorDevicesPanel";
 import { computeCohortAnalytics } from "@/lib/mentor-analytics";
 import {
   type MentorSubmissionRecord,
@@ -342,7 +343,7 @@ export default function Mentor() {
     mountedRef.current = true;
     const sessionController = new AbortController();
 
-    fetch("/api/auth/session", {
+    fetch("/api/auth/session?role=mentor", {
       cache: "no-store",
       signal: sessionController.signal,
     })
@@ -370,7 +371,7 @@ export default function Mentor() {
     loggingOutRef.current = true;
     setLoggingOut(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await fetch("/api/auth/logout?role=mentor", { method: "POST" });
     } catch {
       // Redirect even if network call fails so client does not appear stuck
     } finally {
@@ -547,7 +548,7 @@ export default function Mentor() {
               <CalendarDays />
               Cohort analytics
             </Link>
-            <Link className="nav-link" href="/profile">
+            <Link className="nav-link" href="/profile?role=mentor">
               <UserRound />
               Profile
             </Link>
@@ -631,7 +632,7 @@ export default function Mentor() {
               </Link>
               <Link
                 className="icon-button"
-                href="/profile"
+                href="/profile?role=mentor"
                 aria-label="Your profile"
                 title="Your profile"
               >
@@ -1549,6 +1550,11 @@ export default function Mentor() {
                                   <MessageCircle size={11} /> Send feedback
                                 </button>
                               </div>
+
+                              <MentorDevicesPanel
+                                learnerEmail={l.email}
+                                learnerName={l.full_name}
+                              />
 
                               {/* Recent Quiz Attempts */}
                               <div>

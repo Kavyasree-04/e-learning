@@ -35,7 +35,7 @@ type TaskSubmissionDetail = {
 };
 
 export async function GET() {
-  const user = await currentUser();
+  const user = await currentUser("mentor");
   if (user?.role !== "mentor") {
     return NextResponse.json(
       { error: "Mentor sign-in required." },
@@ -314,7 +314,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const user = await currentUser();
+  const user = await currentUser("mentor");
   if (user?.role !== "mentor") {
     return NextResponse.json(
       { error: "Mentor sign-in required." },

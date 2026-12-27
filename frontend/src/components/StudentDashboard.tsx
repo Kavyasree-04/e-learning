@@ -308,7 +308,7 @@ export default function StudentDashboard({
     setLoadError(null);
     try {
       const [sessionRes, progressRes] = await Promise.all([
-        fetch("/api/auth/session", { cache: "no-store" }),
+        fetch("/api/auth/session?role=student", { cache: "no-store" }),
         fetch("/api/progress", { cache: "no-store" }),
       ]);
 
@@ -571,7 +571,7 @@ export default function StudentDashboard({
   const reviewDueCount = quizAttempts.filter((q) => q.percentage < 100).length;
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await fetch("/api/auth/logout?role=student", { method: "POST" });
     location.href = "/student/login";
   };
 
@@ -635,7 +635,7 @@ export default function StudentDashboard({
               </button>
             ))}
             <Link
-              href="/profile"
+              href="/profile?role=student"
               className="nav-link"
               style={{
                 background: "transparent",
@@ -703,7 +703,7 @@ export default function StudentDashboard({
                 <Zap size={13} /> {totalXp.toLocaleString()} XP
               </div>
               <Link
-                href="/profile"
+                href="/profile?role=student"
                 className="icon-button"
                 title="Your profile"
                 aria-label="Your profile"

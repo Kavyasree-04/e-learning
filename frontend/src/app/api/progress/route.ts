@@ -11,7 +11,7 @@ import {
 export const runtime = "nodejs";
 
 export async function GET() {
-  const user = await currentUser();
+  const user = await currentUser("student");
   if (user?.role !== "student") {
     return NextResponse.json({ error: "Student sign-in required." }, { status: 401 });
   }
@@ -69,7 +69,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const user = await currentUser();
+  const user = await currentUser("student");
   if (user?.role !== "student") {
     return NextResponse.json({ error: "Student sign-in required." }, { status: 401 });
   }

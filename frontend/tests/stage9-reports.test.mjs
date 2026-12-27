@@ -53,10 +53,14 @@ test("project counts include every review status and separate period events", ()
   });
 });
 
-test("student and mentor reports use single-company currentUser() auth, read-only snapshot, and parameterized learner scoping", () => {
-  assert.match(route, /const user = await currentUser\(\)/);
-  assert.match(route, /if \(!user\)[\s\S]*status:\s*401/);
+test("student and mentor reports use fail-closed role-aware auth, read-only snapshot, and parameterized learner scoping", () => {
+  assert.match(route, /resolveOptionalRoleUser\(\s*request\.nextUrl\.searchParams\.getAll\("role"\)\s*\)/);
+  assert.match(route, /auth\.status === "invalid_role"[\s\S]*status:\s*400/);
+  assert.match(route, /auth\.status === "ambiguous"[\s\S]*status:\s*409/);
+  assert.match(route, /auth\.status !== "ok"[\s\S]*status:\s*401/);
   assert.match(route, /if \(user\.role !== "student" && user\.role !== "mentor"\)[\s\S]*status:\s*403/);
+  assert.match(route, /rangeParams\.delete\("role"\)/);
+  assert.match(route, /parseReportRange\(rangeParams\)/);
   assert.match(route, /user\.role === "student"\s*\?\s*await getStudentReport\(client,\s*user\.id,\s*parsed\.range/);
   assert.match(route, /await getMentorReport\(client,\s*parsed\.range/);
   assert.match(route, /BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY/);
