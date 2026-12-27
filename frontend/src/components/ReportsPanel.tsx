@@ -30,7 +30,7 @@ export default function ReportsPanel({ role }: { role: "student" | "mentor" }) {
   const load = useCallback(async (start: string, end: string) => {
     setLoading(true); setError("");
     try {
-      const query = new URLSearchParams({ from: start, to: end });
+      const query = new URLSearchParams({ from: start, to: end, role });
       const response = await fetch(`/api/reports?${query}`, { cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not load reports.");

@@ -24,12 +24,21 @@ async function responseData(response: Response): Promise<{ profile?: Profile; er
   }
 }
 
+function profileApiUrl(): string {
+  if (typeof window === "undefined") return "/api/profile";
+  const role = new URLSearchParams(window.location.search).get("role");
+  return role === "student" || role === "mentor"
+    ? `/api/profile?role=${role}`
+    : "/api/profile";
+}
+
 export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadingError, setLoadingError] = useState("");
+  const [ambiguousSession, setAmbiguousSession] = useState(false);
   const [saving, setSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [saveError, setSaveError] = useState("");
@@ -41,10 +50,15 @@ export default function ProfilePage() {
     const controller = new AbortController();
     setLoading(true);
     setLoadingError("");
+    setAmbiguousSession(false);
 
-    fetch("/api/profile", { cache: "no-store", signal: controller.signal })
+    fetch(profileApiUrl(), { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         const data = await responseData(response);
+        if (response.status === 409) {
+          setAmbiguousSession(true);
+          return;
+        }
         if (!response.ok || !data.profile) {
           throw new Error(data.error || "Could not load your profile. Please try again.");
         }
@@ -94,7 +108,7 @@ export default function ProfilePage() {
     savingRef.current = true;
     setSaving(true);
     try {
-      const response = await fetch("/api/profile", {
+      const response = await fetch(profileApiUrl(), {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ full_name: fullName, phone }),
@@ -137,6 +151,36 @@ export default function ProfilePage() {
           <p style={{ display: "flex", alignItems: "center", gap: 9, color: "#78859a", margin: 0 }}>
             <LoaderCircle size={17} aria-hidden="true" /> Loading your profile…
           </p>
+        </section>
+      ) : ambiguousSession ? (
+        <section className="panel" style={{ maxWidth: 560, margin: "0 auto", display: "grid", gap: 14 }}>
+          <div className="eyebrow" style={{ color: "#7358e8" }}>CHOOSE ACCOUNT</div>
+          <h2 style={{ fontSize: 20, margin: 0 }}>Both sessions are active</h2>
+          <p style={{ color: "#68748a", fontSize: 13, lineHeight: 1.6, margin: 0 }}>
+            You are signed in as both a student and a mentor in this browser. Choose which profile you want to open.
+          </p>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <a className="primary-btn" href="/profile?role=student">
+              Open Student Profile
+            </a>
+            <a
+              href="/profile?role=mentor"
+              style={{
+                border: "1px solid #dfe3ef",
+                background: "#fff",
+                color: "#34275f",
+                padding: "11px 15px",
+                borderRadius: 12,
+                fontSize: 12,
+                fontWeight: 700,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              Open Mentor Profile
+            </a>
+          </div>
         </section>
       ) : loadingError ? (
         <section className="panel" role="alert" style={{ maxWidth: 760, margin: "0 auto" }}>

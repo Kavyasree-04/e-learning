@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { PoolClient } from "pg";
-import { currentUser } from "@/lib/auth";
+import { resolveOptionalRoleUser } from "@/lib/auth";
 import { getAllLessonsSummary } from "@/lib/curriculum";
 import { pool } from "@/lib/db";
 import {
@@ -34,15 +34,35 @@ type MentorReportRow = {
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await currentUser();
-    if (!user) {
+    const auth = await resolveOptionalRoleUser(
+      request.nextUrl.searchParams.getAll("role")
+    );
+    if (auth.status === "invalid_role") {
+      return NextResponse.json(
+        { error: "A valid role is required." },
+        { status: 400, headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+    if (auth.status === "ambiguous") {
+      return NextResponse.json(
+        {
+          error:
+            "Both student and mentor sessions are active. Select Student or Mentor to continue.",
+        },
+        { status: 409, headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+    if (auth.status !== "ok") {
       return NextResponse.json(
         { error: "Sign-in required." },
         { status: 401, headers: { "Cache-Control": "private, no-store" } }
       );
     }
+    const user = auth.user;
 
-    const parsed = parseReportRange(request.nextUrl.searchParams);
+    const rangeParams = new URLSearchParams(request.nextUrl.searchParams);
+    rangeParams.delete("role");
+    const parsed = parseReportRange(rangeParams);
     if (!parsed.ok) {
       return NextResponse.json(
         { error: parsed.error },

@@ -66,7 +66,7 @@ function gradeSubmission(
 }
 
 export async function GET(req: NextRequest) {
-  const user = await currentUser();
+  const user = await currentUser("student");
   if (user?.role !== "student") {
     return NextResponse.json({ error: "Student sign-in required." }, { status: 401 });
   }
@@ -161,7 +161,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const user = await currentUser();
+  const user = await currentUser("student");
   if (user?.role !== "student") {
     return NextResponse.json({ error: "Student sign-in required." }, { status: 401 });
   }

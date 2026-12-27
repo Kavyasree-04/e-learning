@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pool } from "@/lib/db";
-import { currentUser } from "@/lib/auth";
+import { resolveOptionalRoleUser } from "@/lib/auth";
 import { isTrustedOrigin } from "@/lib/csrf";
 import { readJsonObject } from "@/lib/request-body";
 import { normalizeStudentPhone } from "@/lib/student-registration";
@@ -23,10 +23,33 @@ function profileResponse(profile: ProfileRow) {
   };
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const user = await currentUser();
-    if (!user) return NextResponse.json({ error: "Sign-in required." }, { status: 401 });
+    const auth = await resolveOptionalRoleUser(
+      request.nextUrl.searchParams.getAll("role")
+    );
+    if (auth.status === "invalid_role") {
+      return NextResponse.json(
+        { error: "A valid role is required." },
+        { status: 400, headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+    if (auth.status === "ambiguous") {
+      return NextResponse.json(
+        {
+          error:
+            "Both student and mentor sessions are active. Select Student or Mentor to continue.",
+        },
+        { status: 409, headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+    if (auth.status !== "ok") {
+      return NextResponse.json(
+        { error: "Sign-in required." },
+        { status: 401, headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+    const user = auth.user;
 
     const result = await pool.query<ProfileRow>(
       "SELECT email, full_name, phone, role FROM dataquest.dq_learners WHERE id=$1 AND account_status='active'",
@@ -48,8 +71,31 @@ export async function PATCH(request: NextRequest) {
   }
 
   try {
-    const user = await currentUser();
-    if (!user) return NextResponse.json({ error: "Sign-in required." }, { status: 401 });
+    const auth = await resolveOptionalRoleUser(
+      request.nextUrl.searchParams.getAll("role")
+    );
+    if (auth.status === "invalid_role") {
+      return NextResponse.json(
+        { error: "A valid role is required." },
+        { status: 400, headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+    if (auth.status === "ambiguous") {
+      return NextResponse.json(
+        {
+          error:
+            "Both student and mentor sessions are active. Select Student or Mentor to continue.",
+        },
+        { status: 409, headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+    if (auth.status !== "ok") {
+      return NextResponse.json(
+        { error: "Sign-in required." },
+        { status: 401, headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+    const user = auth.user;
 
     const parsed = await readJsonObject(request, 2 * 1024);
     if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });

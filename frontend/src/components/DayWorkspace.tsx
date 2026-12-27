@@ -181,7 +181,7 @@ export default function DayWorkspace({
     (async () => {
       try {
         const [sessionRes, progressRes] = await Promise.all([
-          fetch("/api/auth/session", { cache: "no-store" }),
+          fetch("/api/auth/session?role=student", { cache: "no-store" }),
           fetch("/api/progress", { cache: "no-store" }),
         ]);
         if (!active) return;
@@ -418,7 +418,7 @@ export default function DayWorkspace({
               aria-label="Log out"
               style={{ background: "transparent", border: 0 }}
               onClick={async () => {
-                await fetch("/api/auth/logout", { method: "POST" });
+                await fetch("/api/auth/logout?role=student", { method: "POST" });
                 location.href = "/student/login";
               }}
             >
