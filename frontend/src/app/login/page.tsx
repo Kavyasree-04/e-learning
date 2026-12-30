@@ -78,14 +78,41 @@ export default function Login() {
   return (
     <div className="login-wrap">
       <section className="login-art">
-        <a className="brand" href="/" style={{ padding: 0, color: "white" }}>
+        <a
+          className="brand"
+          href="/"
+          style={{ padding: 0, color: "white", marginBottom: 16 }}
+        >
           <div className="brand-mark">E</div>
           <div>
             <div className="brand-name">E-Learning Platform</div>
             <div className="brand-sub">LEARN WITHOUT LIMITS</div>
           </div>
         </a>
-        <div style={{ marginTop: "auto", marginBottom: "auto" }}>
+        <div style={{ marginBottom: 0 }}>
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              background: "#ffffff",
+              borderRadius: 10,
+              padding: "8px 12px",
+            }}
+          >
+            <img
+              src="/vrpi-logo.png"
+              alt="VRPI Tech Solutions"
+              style={{
+                display: "block",
+                height: 54,
+                width: "auto",
+                maxWidth: "100%",
+                objectFit: "contain",
+              }}
+            />
+          </div>
+        </div>
+        <div style={{ marginTop: "clamp(28px, 4vh, 44px)", marginBottom: "auto" }}>
           <div className="hero-tag">
             <Sparkles size={12} />
             Your next chapter starts here
